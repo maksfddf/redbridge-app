@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="RedBridge" />
 <meta name="theme-color" content="#C1272D" />
-<meta name="app-version" content="v5.5.54" />
+<meta name="app-version" content="v5.5.75" />
 <!-- Приложение — один инлайновый скрипт, поэтому script-src вынужденно
      допускает 'unsafe-inline'. Зато default-src/connect-src закрывают
      подгрузку чужих скриптов и утечку данных на сторонние хосты:
@@ -2382,10 +2382,14 @@ function loadCreds(){
 // UI generation: delayed re-renders (call highlights) belong to the session
 // that scheduled them; after logout/re-login they are skipped.
 var uiGen=0;
+// Растёт на каждой попытке входа. Долгий logout (сеть + выгрузка до 8с),
+// начатый до входа, не должен стирать только что созданную сессию.
+var authGen=0;
 function laterRenderExit(){ const g=uiGen; setTimeout(()=>{ try{ if(g===uiGen) renderExit(); }catch(e){} },31000); }
 var logoutBusy=false;
 async function logout(){
   if(logoutBusy) return; logoutBusy=true;
+  const g0=authGen;
   try{ radioStop(true); }catch(e){}
   try{ const _rf=document.getElementById("radioFab"); if(_rf) _rf.style.display="none"; }catch(e){}
   try{ radioHideLive(); }catch(e){}
@@ -2408,6 +2412,9 @@ async function logout(){
   // удалений и ролевые фильтры не отработают): иначе невыгруженные
   // вызовы/статусы потеряются вместе со стиранием кэша.
   try{ await Promise.race([supaPushAll(),new Promise(res=>setTimeout(res,8000))]); }catch(e){}
+  // Пока шла выгрузка, человек мог успеть войти заново — тогда это уже
+  // чужая (новая) сессия, и стирать её нельзя.
+  if(authGen!==g0) return;
   userStoreSet(null);
   try{ watermarkSet(); }catch(e){}
   try{ localStorage.removeItem("rb_data_v4"); }catch(e){}
@@ -2438,7 +2445,7 @@ function resumeSession(login){
     }).catch(()=>{ try{ logout(); }catch(e){} });
   }catch(e){ try{ logout(); }catch(e){} }
 }
-const APP_VER="v5.5.74";
+const APP_VER="v5.5.75";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
 function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
@@ -2511,6 +2518,9 @@ try{ setVer(); }catch(e){}
 }
 document.getElementById("loginForm").addEventListener("submit", e=>{
   e.preventDefault();
+  // Отменяем возможный незавершённый logout (например, стартовый): его
+  // поздняя очистка не должна затереть сессию, которую создаём сейчас.
+  authGen++;
   let rawU=document.getElementById("loginUser").value.trim(), u=rawU.toLowerCase(), p=document.getElementById("loginPass").value;
   const err=document.getElementById("loginError");
   const rm=document.getElementById("rememberMe").checked;
@@ -2546,13 +2556,28 @@ try{
   if(sv){ try{ sv.addEventListener("ended",()=>hideSplash()); }catch(e){} }
   setTimeout(()=>hideSplash(),5000);
 }catch(e){}
+// Старт без сохранённой сессии. Полный logout() здесь опасен: он ждёт сеть
+// до 8 секунд и, если человек успел войти, стирает уже новую сессию — именно
+// из-за этого «Запомнить меня» выглядел неработающим. На старте чистим только
+// локальный кеш и показываем форму.
+function bootLogin(){
+  const g0=authGen;
+  try{ document.getElementById("app").style.display="none"; }catch(e){}
+  try{ document.getElementById("loginScreen").style.display="grid"; }catch(e){}
+  try{ document.getElementById("loginError").classList.remove("show"); }catch(e){}
+  if(authGen===g0){
+    try{ localStorage.removeItem("rb_data_v4"); }catch(e){}
+    try{ localStorage.removeItem("rb_files"); }catch(e){}
+  }
+  try{ loadCreds(); }catch(e){}
+}
 (async function rbBoot(){
 try{ await secureBoot(); }catch(e){}
 try{ await devKeyLoad(); }catch(e){}
 
   try{
     if(checkAuth()){ showApp(); }
-    else{ logout(); }
+    else{ bootLogin(); }
   }catch(e){ try{console.error(e);}catch(_){} }
 })();
 
@@ -2595,9 +2620,14 @@ function watermarkSet(){
   }catch(e){}
 }
 try{ setInterval(()=>{ try{ watermarkSet(); }catch(e){} },60000); }catch(e){}
-// Kundalik/eMaktab: на десктопе — webview с отдельной сессией на логин,
-// на телефоне — системный in-app browser, в вебе — новая вкладка.
+// Kundalik/eMaktab: на десктопе — <webview> с отдельной сессией на логин,
+// в вебе и Android — iframe через same-origin прокси. В Android WebView
+// элемента <webview> нет: он есть только в Electron, поэтому проверяем
+// оболочку по UA, а не наличие window.rbSecure (мост есть на обеих).
 const KUNDALIK_URL="https://login.emaktab.uz/?ReturnUrl=https%3a%2f%2femaktab.uz%2f";
+function isElectronShell(){
+  try{ return /Electron/i.test(navigator.userAgent||""); }catch(e){ return false; }
+}
 function renderKundalik(){
   try{
     const me=currentUser(); if(!me) return;
@@ -2605,7 +2635,7 @@ function renderKundalik(){
     const fb=document.getElementById("kundalikFallback");
     if(fb) fb.style.display="none";
     if(!host) return;
-    if(!window.rbSecure){
+    if(!isElectronShell()){
       // Веб/Android: тот же iframe, но через same-origin shell-страницу,
       // которая снимает X-Frame-Options через прокси.
       host.style.display="";
@@ -2655,7 +2685,13 @@ function kundalikReload(){
     openKundalik();
   }catch(e){}
 }
-function kundalikExternal(){ try{ window.open(KUNDALIK_URL,"_blank","noopener"); }catch(e){} }
+function kundalikExternal(){
+  try{
+    // Android: window.open в WebView не открывает вкладку — нужен Browser.
+    if(window.rbSecure&&typeof window.rbSecure.openUrl==="function"){ window.rbSecure.openUrl(KUNDALIK_URL); return; }
+    window.open(KUNDALIK_URL,"_blank","noopener");
+  }catch(e){}
+}
 function syncClassBar(){
   const me=currentUser(); if(!me){ try{document.getElementById("classBar").style.display="none";}catch(e){} return; }
   const hideFor=["reception","log","med","guest","duty","chats","kundalik"];
@@ -8758,7 +8794,14 @@ function updBanner(){
 }
 function hideBanner(){ try{ const b=document.getElementById("updBanner"); if(b) b.style.display="none"; }catch(e){} }
 function bannerAct(){
-  if(updManual){ try{ window.open(updInfo&&updInfo.releaseUrl||"","_blank"); }catch(e){} return; }
+  if(updManual){
+    const u=(updInfo&&updInfo.releaseUrl)||"";
+    try{
+      if(u&&window.rbSecure&&typeof window.rbSecure.openUrl==="function"){ window.rbSecure.openUrl(u); return; }
+      window.open(u,"_blank");
+    }catch(e){}
+    return;
+  }
   openUpdate();
 }
 function updBtn(){
