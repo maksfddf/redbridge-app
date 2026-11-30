@@ -18,7 +18,7 @@
      подгрузку чужих скриптов и утечку данных на сторонние хосты:
      наружу разрешены только облако Supabase и его websocket.
      file: нужен Electron (страница грузится с file://). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' file: https://yklswxbzkpyjjlvknumk.supabase.co wss://yklswxbzkpyjjlvknumk.supabase.co https://o4512366335950848.ingest.de.sentry.io; frame-src https://redbridgenet.netlify.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' file: https://yklswxbzkpyjjlvknumk.supabase.co wss://yklswxbzkpyjjlvknumk.supabase.co https://o4512366335950848.ingest.de.sentry.io; frame-src 'self' https://redbridgenet.netlify.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <link rel="stylesheet" href="fonts/inter.css" />
 <script>
 /* Режим производительности включаем ДО первой отрисовки: иначе слабый
