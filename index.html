@@ -12,13 +12,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="RedBridge" />
 <meta name="theme-color" content="#C1272D" />
-<meta name="app-version" content="v5.5.75" />
+<meta name="app-version" content="v5.5.76" />
 <!-- Приложение — один инлайновый скрипт, поэтому script-src вынужденно
      допускает 'unsafe-inline'. Зато default-src/connect-src закрывают
      подгрузку чужих скриптов и утечку данных на сторонние хосты:
      наружу разрешены только облако Supabase и его websocket.
      file: нужен Electron (страница грузится с file://). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' file: https://yklswxbzkpyjjlvknumk.supabase.co wss://yklswxbzkpyjjlvknumk.supabase.co https://o4512366335950848.ingest.de.sentry.io; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' file: https://yklswxbzkpyjjlvknumk.supabase.co wss://yklswxbzkpyjjlvknumk.supabase.co https://o4512366335950848.ingest.de.sentry.io; frame-src https://redbridgenet.netlify.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <link rel="stylesheet" href="fonts/inter.css" />
 <script>
 /* Режим производительности включаем ДО первой отрисовки: иначе слабый
@@ -86,6 +86,16 @@ header{background:rgba(255,255,255,.65);-webkit-backdrop-filter:blur(20px) satur
 .btn-logout{border:1px solid rgba(193,39,45,.25);background:rgba(193,39,45,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--red-text);padding:8px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;transition:all .25s var(--ease)}
 .btn-logout:hover{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(193,39,45,.35)}
 .btn-logout:active{transform:scale(.96)}
+.settings-wrap{position:relative;display:flex;align-items:center}
+.settings-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.18);padding:6px;display:none;z-index:400}
+.settings-menu.open{display:block}
+.settings-head{padding:8px 12px 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.settings-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;transition:background .18s var(--ease)}
+.settings-item:hover{background:var(--red-light)}
+.settings-item svg{flex:0 0 18px}
+.settings-item.danger{color:var(--red-text)}
+.settings-item.danger:hover{background:var(--red);color:#fff}
+.settings-sep{height:1px;background:rgba(0,0,0,.08);margin:6px 8px}
 .lang-switch{display:flex;background:rgba(193,39,45,.08);border:1px solid rgba(193,39,45,.2);border-radius:999px;padding:3px;gap:2px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lang-switch button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;color:var(--red-text);transition:all .3s cubic-bezier(.32,.72,0,1)}
 .lang-switch button.active{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;box-shadow:0 3px 10px rgba(193,39,45,.4),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -1373,12 +1383,11 @@ html.standalone-ios body{overscroll-behavior-y:none}
       <button data-role="reception" data-i18n="reception">Ресепшен</button>
       <button data-role="exit" data-i18n="exit">Охрана(выход)</button>
       <button data-role="med" data-i18n="med">Медпункт</button>
-      <button data-role="utils" data-i18n="utils">Утилиты</button>
       <button data-role="chats" data-i18n="chats">Чаты<span class="chat-dot" id="chatNavDot" style="display:none"></span></button>
-      <button data-role="log" data-i18n="log">Журнал</button>
       <button data-role="guest" data-i18n="guest">Гость</button>
       <button data-role="duty" data-i18n="duty">Дежурство</button>
       <button data-role="kundalik" data-i18n="kundalik">Kundalik</button>
+      <button data-role="site" data-i18n="site">Сайт</button>
     </div>
     <div class="user-info">
       <span class="user-name" id="userName"></span>
@@ -1392,7 +1401,27 @@ html.standalone-ios body{overscroll-behavior-y:none}
         <button data-lang="uz" onclick="setLang('uz')">UZ</button>
       </div>
       <button class="btn btn-go btn-sm" id="updBtn" style="display:none" onclick="openUpdate()"><span data-i18n="updBadge">Обновить</span></button>
-      <button class="btn-logout" onclick="logout()" data-i18n="logout">Выйти</button>
+      <div class="settings-wrap" id="settingsWrap">
+        <button class="icon-btn settings-btn" id="settingsBtn" onclick="toggleSettings(event)" aria-label="Настройки" aria-expanded="false" title="Настройки">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="settings-menu" id="settingsMenu" role="menu">
+          <div class="settings-head" data-i18n="settings">Настройки</div>
+          <button class="settings-item" role="menuitem" data-settings="utils" onclick="settingsGo('utils')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            <span data-i18n="utils">Утилиты</span>
+          </button>
+          <button class="settings-item" role="menuitem" data-settings="log" onclick="settingsGo('log')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span data-i18n="log">Журнал</span>
+          </button>
+          <div class="settings-sep"></div>
+          <button class="settings-item danger" role="menuitem" onclick="logout()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <span data-i18n="logout">Выйти</span>
+          </button>
+        </div>
+      </div>
       <span class="muted" id="jsok" style="font-size:11px">js:off</span>
       <span class="muted" id="supaState" style="font-size:11px" onclick="debugSync()"></span>
     </div>
@@ -1675,8 +1704,24 @@ html.standalone-ios body{overscroll-behavior-y:none}
     </div>
   </section>
 
-  <!-- ЧАТЫ -->
-  <section class="view" id="view-chats">
+  <!-- САЙТ REDBRIDGE DASHBOARD -->
+  <section class="view" id="view-site">
+    <div class="toolbar">
+      <button class="btn btn-back btn-sm" onclick="siteReload()" data-i18n="updCheck">Обновить</button>
+      <button class="btn btn-back btn-sm" onclick="siteExternal()" data-i18n="siteExternal">Открыть в браузере</button>
+      <span class="muted" id="siteStatus"></span>
+    </div>
+    <div id="siteHost" style="display:none"></div>
+    <div class="card panel" id="siteFallback">
+      <h3 data-i18n="siteTitle">Redbridge Dashboard</h3>
+      <div class="muted" data-i18n="siteDesc">Школьная панель Redbridge. Откроется внутри приложения.</div>
+      <div class="row-btns" style="justify-content:flex-start;margin-top:10px">
+        <button class="btn btn-go btn-sm" onclick="openSite()" data-i18n="siteOpen">Открыть сайт</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЧАТЫ -->  <section class="view" id="view-chats">
     <div class="card chat-shell" id="chatShell">
       <aside class="chat-side">
         <div class="chat-side-head">
@@ -2029,9 +2074,9 @@ Object.assign(I18N.uz,{chatEdit:"Tahrirlash",chatDelete:"O‘chirish",chatDelete
 Object.assign(I18N.ru,{shortcutTitle:"Ярлык на рабочем столе",shortcutDesc:"Создать значок RedBridge на рабочем столе.",shortcutBtn:"Создать ярлык",shortcutOk:"Ярлык создан на рабочем столе",shortcutFail:"Не удалось создать ярлык",shortcutNo:"Ярлык доступен только в приложении для компьютера"});
 Object.assign(I18N.en,{shortcutTitle:"Desktop shortcut",shortcutDesc:"Create a RedBridge icon on your desktop.",shortcutBtn:"Create shortcut",shortcutOk:"Shortcut created on the desktop",shortcutFail:"Could not create the shortcut",shortcutNo:"Desktop shortcut is available in the desktop app only"});
 Object.assign(I18N.uz,{shortcutTitle:"Ish stolida yorliq",shortcutDesc:"Ish stolida RedBridge belgisini yaratish.",shortcutBtn:"Yorliq yaratish",shortcutOk:"Ish stolida yorliq yaratildi",shortcutFail:"Yorliqni yaratib bo‘lmadi",shortcutNo:"Yorliq faqat kompyuter ilovasida mavjud"});
-Object.assign(I18N.ru,{kundalik:"Kundalik",kundalikDesc:"Откроется во встроенном браузере приложения.",kundalikOpen:"Открыть Kundalik",kundalikExternal:"Открыть в браузере"});
-Object.assign(I18N.en,{kundalik:"Kundalik",kundalikDesc:"Opens in the app’s built-in browser.",kundalikOpen:"Open Kundalik",kundalikExternal:"Open in browser"});
-Object.assign(I18N.uz,{kundalik:"Kundalik",kundalikDesc:"Ilovaning ichki brauzerida ochiladi.",kundalikOpen:"Kundalikni ochish",kundalikExternal:"Brauzerda ochish"});
+Object.assign(I18N.ru,{kundalik:"Kundalik",kundalikDesc:"Откроется во встроенном браузере приложения.",kundalikOpen:"Открыть Kundalik",kundalikExternal:"Открыть в браузере",site:"Сайт",siteTitle:"Redbridge Dashboard",siteDesc:"Школьная панель Redbridge. Откроется внутри приложения.",siteOpen:"Открыть сайт",siteExternal:"Открыть в браузере",settings:"Настройки"});
+Object.assign(I18N.en,{kundalik:"Kundalik",kundalikDesc:"Opens in the app’s built-in browser.",kundalikOpen:"Open Kundalik",kundalikExternal:"Open in browser",site:"Website",siteTitle:"Redbridge Dashboard",siteDesc:"Redbridge school dashboard. Opens inside the app.",siteOpen:"Open website",siteExternal:"Open in browser",settings:"Settings"});
+Object.assign(I18N.uz,{kundalik:"Kundalik",kundalikDesc:"Ilovaning ichki brauzerida ochiladi.",kundalikOpen:"Kundalikni ochish",kundalikExternal:"Brauzerda ochish",site:"Sayt",siteTitle:"Redbridge Dashboard",siteDesc:"Redbridge maktab paneli. Ilova ichida ochiladi.",siteOpen:"Saytni ochish",siteExternal:"Brauzerda ochish",settings:"Sozlamalar"});
 // Строки режима производительности — отдельно, чтобы не править гигантские
 // словари целиком (t() и так падает обратно на ru).
 try{
@@ -2344,8 +2389,9 @@ function roleTabs(me){
   const out=[];
   const add=r=>{ (ROLE_TABS[r]||[]).forEach(x=>{ if(out.indexOf(x)<0) out.push(x); }); };
   if(me){ add(me.role); (Array.isArray(me.roles)?me.roles:[]).forEach(add); }
-  // Kundalik — отдельная вкладка у каждого сотрудника.
+  // Kundalik и сайт Redbridge — отдельные вкладки у каждого сотрудника.
   if(me && out.indexOf("kundalik")<0) out.push("kundalik");
+  if(me && out.indexOf("site")<0) out.push("site");
   return out;
 }
 function hasRole(me, role){
@@ -2445,7 +2491,7 @@ function resumeSession(login){
     }).catch(()=>{ try{ logout(); }catch(e){} });
   }catch(e){ try{ logout(); }catch(e){} }
 }
-const APP_VER="v5.5.75";
+const APP_VER="v5.5.76";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
 function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
@@ -2625,6 +2671,7 @@ try{ setInterval(()=>{ try{ watermarkSet(); }catch(e){} },60000); }catch(e){}
 // элемента <webview> нет: он есть только в Electron, поэтому проверяем
 // оболочку по UA, а не наличие window.rbSecure (мост есть на обеих).
 const KUNDALIK_URL="https://login.emaktab.uz/?ReturnUrl=https%3a%2f%2femaktab.uz%2f";
+const SITE_URL="https://redbridgenet.netlify.app";
 function isElectronShell(){
   try{ return /Electron/i.test(navigator.userAgent||""); }catch(e){ return false; }
 }
@@ -2692,9 +2739,63 @@ function kundalikExternal(){
     window.open(KUNDALIK_URL,"_blank","noopener");
   }catch(e){}
 }
-function syncClassBar(){
-  const me=currentUser(); if(!me){ try{document.getElementById("classBar").style.display="none";}catch(e){} return; }
-  const hideFor=["reception","log","med","guest","duty","chats","kundalik"];
+function renderSite(){
+  try{
+    const host=document.getElementById("siteHost");
+    const fb=document.getElementById("siteFallback");
+    if(!host) return;
+    if(fb) fb.style.display="none";
+    host.style.display="";
+    if(!isElectronShell()){
+      // Веб/Android: обычный iframe. Сайт не запрещает встраивание,
+      // CSP приложения разрешает frame-src на redbridgenet.netlify.app.
+      let ifr=host.querySelector("iframe");
+      if(!ifr){
+        ifr=document.createElement("iframe");
+        ifr.setAttribute("allow","clipboard-read; clipboard-write");
+        ifr.style.cssText="width:100%;height:calc(100vh - 220px);min-height:420px;border:0;border-radius:12px;background:#fff";
+        host.appendChild(ifr);
+      }
+      if(ifr.getAttribute("src")!==SITE_URL) ifr.setAttribute("src",SITE_URL);
+      return;
+    }
+    // Electron: отдельная постоянная сессия, чтобы вход на сайте пережил
+    // перезапуск приложения.
+    let wv=host.querySelector("webview");
+    if(!wv){
+      wv=document.createElement("webview");
+      wv.setAttribute("partition","persist:redbridge-site");
+      wv.setAttribute("allowpopups","");
+      wv.setAttribute("src",SITE_URL);
+      wv.style.cssText="width:100%;height:calc(100vh - 220px);min-height:420px;border:0;border-radius:12px;background:#fff";
+      host.appendChild(wv);
+    }
+  }catch(e){}
+}
+function openSite(){
+  try{
+    const me=currentUser(); if(!me) return;
+    if(state.role!=="site"){ state.role="site"; applyRole(me); }
+    renderSite();
+  }catch(e){}
+}
+function siteReload(){
+  try{
+    const wv=document.querySelector("#siteHost webview");
+    if(wv&&wv.reload){ wv.reload(); return; }
+    const ifr=document.querySelector("#siteHost iframe");
+    if(ifr){ const cur=ifr.getAttribute("src")||""; ifr.setAttribute("src","about:blank"); setTimeout(()=>{ try{ ifr.setAttribute("src",cur); }catch(e){} },40); return; }
+    openSite();
+  }catch(e){}
+}
+function siteExternal(){
+  try{
+    if(window.rbSecure&&typeof window.rbSecure.openUrl==="function"){ window.rbSecure.openUrl(SITE_URL); return; }
+    window.open(SITE_URL,"_blank","noopener");
+  }catch(e){}
+}
+function syncClassBar(){  const me=currentUser(); if(!me){ try{document.getElementById("classBar").style.display="none";}catch(e){} return; }
+  const hideFor=["reception","log","med","guest","duty","chats","kundalik","site"];
   const tabs=(me&&me.role==="teacher")?myClasses():CLASSES;
   // A teacher with a single class still needs the bar for the seventh-lesson entry.
   const seventhEntry=!!seventhCanUse()&&state.role==="teacher"&&hideFor.indexOf(state.role)<0;
@@ -2722,6 +2823,9 @@ function applyRole(me){
     b.style.display=on?"":"none";
     if(on&&_sub&&b.dataset.role==="teacher"){ b.textContent=t("substitute"); b.removeAttribute("data-i18n"); }
   });
+  // В меню настроек показываем только то, что доступно этой роли.
+  document.querySelectorAll("#settingsMenu [data-settings]").forEach(b=>{ b.style.display=allowed.includes(b.dataset.settings)?"":"none"; });
+  try{ closeSettings(); }catch(e){}
   state.role=allowed.includes(state.role)?state.role:allowed[0];
   syncRadioFab();
   if(_sub&&state.role==="teacher"){ state.seventh=false; seventhFriday=false; }
@@ -2732,6 +2836,7 @@ function applyRole(me){
   const vw=document.getElementById("view-"+state.role); if(vw) vw.classList.add("active");
   try{ watermarkSet(); }catch(e){}
   try{ if(state.role==="kundalik") renderKundalik(); }catch(e){}
+  try{ if(state.role==="site") renderSite(); }catch(e){}
 }
 // ---------- toast ----------
 function toast(msg, red){
@@ -2787,26 +2892,49 @@ function switchView(prevRole,nextRole,dir,done){
     setTimeout(()=>{ if(gen===viewAnimGen){ try{ newV.classList.remove("view-in"); }catch(e){} } },300);
   },130);
 }
+function goRole(role){
+  if(!role||role===state.role) return;
+  try{ const me0=currentUser(); const al=roleTabs(me0); if(al.indexOf(role)<0) return; }catch(e){ return; }
+  const prevRole=state.role;
+  try{ micOff(); }catch(e){}
+  document.querySelectorAll("#roles button").forEach(y=>y.classList.toggle("active", y.dataset.role===role));
+  state.role=role;
+  syncRadioFab();
+  // «7 урок» — режим внутри экрана класса. При уходе на другую вкладку
+  // он раньше оставался включённым и возвращался вместе с вкладкой.
+  if(state.role!=="teacher"){ state.seventh=false; seventhFriday=false; }
+  syncClassBar();
+  const btns=[].slice.call(document.querySelectorAll("#roles button")).filter(b=>b.style.display!=="none");
+  const pi=btns.findIndex(b=>b.dataset.role===prevRole), ni=btns.findIndex(b=>b.dataset.role===role);
+  const dir=(pi>=0&&ni>=0&&ni<pi)?-1:1;
+  switchView(prevRole,state.role,dir,()=>{ renderAll(); try{ if(state.role==="kundalik") renderKundalik(); }catch(e){} try{ if(state.role==="site") renderSite(); }catch(e){} });
+}
 document.querySelectorAll("#roles button").forEach(x=>{
-  x.onclick=()=>{
-    if(x.dataset.role===state.role) return;
-    try{ const me0=currentUser(); const al=roleTabs(me0); if(al.indexOf(x.dataset.role)<0) return; }catch(e){ return; }
-    const prevRole=state.role;
-    try{ micOff(); }catch(e){}
-    document.querySelectorAll("#roles button").forEach(y=>y.classList.remove("active"));
-    x.classList.add("active");
-    state.role=x.dataset.role;
-    syncRadioFab();
-    // «7 урок» — режим внутри экрана класса. При уходе на другую вкладку
-    // он раньше оставался включённым и возвращался вместе с вкладкой.
-    if(state.role!=="teacher"){ state.seventh=false; seventhFriday=false; }
-    syncClassBar();
-    const btns=[].slice.call(document.querySelectorAll("#roles button")).filter(b=>b.style.display!=="none");
-    const pi=btns.findIndex(b=>b.dataset.role===prevRole), ni=btns.findIndex(b=>b.dataset.role===state.role);
-    const dir=(pi>=0&&ni>=0&&ni<pi)?-1:1;
-    switchView(prevRole,state.role,dir,()=>{ renderAll(); try{ if(state.role==="kundalik") renderKundalik(); }catch(e){} });
-  };
+  x.onclick=()=>goRole(x.dataset.role);
 });
+function toggleSettings(e){
+  try{
+    if(e) e.stopPropagation();
+    const m=document.getElementById("settingsMenu"), b=document.getElementById("settingsBtn");
+    if(!m) return;
+    const open=!m.classList.contains("open");
+    m.classList.toggle("open",open);
+    if(b) b.setAttribute("aria-expanded",open?"true":"false");
+  }catch(e){}
+}
+function closeSettings(){
+  try{ const m=document.getElementById("settingsMenu"); if(m) m.classList.remove("open"); const b=document.getElementById("settingsBtn"); if(b) b.setAttribute("aria-expanded","false"); }catch(e){}
+}
+function settingsGo(role){
+  closeSettings();
+  try{
+    const me=currentUser(); const al=roleTabs(me);
+    if(al.indexOf(role)>=0){ goRole(role); return; }
+    toast(t("deny"));
+  }catch(e){}
+}
+document.addEventListener("click", function(e){ try{ const w=document.getElementById("settingsWrap"); if(w&&!w.contains(e.target)) closeSettings(); }catch(_){} });
+document.addEventListener("keydown", function(e){ try{ if(e&&e.key==="Escape") closeSettings(); }catch(_){} });
 function scrollToClasses(){ document.getElementById("classBar").scrollIntoView({behavior:"smooth"}); }
 
 // ---------- class tabs ----------
@@ -2856,7 +2984,7 @@ function switchAnim(fn, dir){
     }catch(e){}
   } }, 130);
 }
-const RENDER_BY_ROLE={teacher:"renderTeacher",reception:"renderReception",exit:"renderExit",med:"renderMed",log:"renderLog",utils:"renderUtils",chats:"renderChats",guest:"renderGuest",duty:"renderDuty"};
+const RENDER_BY_ROLE={teacher:"renderTeacher",reception:"renderReception",exit:"renderExit",med:"renderMed",log:"renderLog",utils:"renderUtils",chats:"renderChats",guest:"renderGuest",duty:"renderDuty",site:"renderSite"};
 function renderAll(){ const f=RENDER_BY_ROLE[state.role]; if(!f) return; try{ window[f](); }catch(e){ try{console.error(e);}catch(_){} } }
 function dispatchToday(){ try{ return new Date().toISOString().slice(0,10); }catch(e){ return ""; } }
 function dispatchNow(){ try{ const d=new Date(); return d.getHours()*60+d.getMinutes()>=1050; }catch(e){ return false; } }
@@ -7529,7 +7657,10 @@ async function chatUploadAttach(){
   const f=chatAttach.file, kind=chatAttach.kind;
   const path=chatUserLogin+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+chatExt(f,kind);
   const enc=path.split("/").map(encodeURIComponent).join("/");
-  const r=await supaStorage("object/chat_media/"+enc,{method:"POST",headers:{"Content-Type":f.type||"application/octet-stream","x-upsert":"false","cache-control":"3600"},body:f});
+  // Supabase Storage принимает только точный MIME: "video/webm", а не
+  // "video/webm;codecs=vp9,opus". Без этого кружки и голосовые падали с 415.
+  const mime=String(f.type||"").split(";")[0].trim().toLowerCase()||"application/octet-stream";
+  const r=await supaStorage("object/chat_media/"+enc,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false","cache-control":"3600"},body:f});
   if(!r||!r.ok) throw 0;
   return {path:path,type:kind,name:f.name||path,size:f.size};
 }
