@@ -6826,6 +6826,10 @@ function isCallTarget(ev){
   try{
     const me=currentUser(); if(!me) return false;
     if(clubCallTarget(ev)) return stuPresentFor(ev);
+    // Урок по факультету важнее класса: экран получает только тот, кто его
+    // начал, а классный в это время тот же вызов не дублирует.
+    const fl=facLessonMatch(ev);
+    if(fl) return String(fl.by_login||"").toLowerCase()===String(me.login||"").toLowerCase() ? stuPresentFor(ev) : false;
     if(me.role!=="teacher") return false;
     const mine=myClasses();
     const tcs=callTargetClasses(ev).map(String);
@@ -6993,7 +6997,7 @@ function hubPush(kind, data){ try{ supaHeat(120000); supaPushSoon(); }catch(e){}
 // клиент. Один сокет, топик на таблицу, postgres_changes/*, heartbeat,
 // экспоненциальный реконнект, переподписка со свежим JWT каждые 45 минут.
 var rtSock=null, rtRef=1, rtWant=false, rtBackoff=3000, rtPingT=null, rtReT=null, rtVisArmed=false;
-var RT_TABLES=["calls","journal","students","med","lessons","teams","meta","users","notices","clubs","club_tombstones","seventh_groups","teacher_chat"];
+var RT_TABLES=["calls","journal","students","med","lessons","teams","meta","users","notices","clubs","club_tombstones","seventh_groups","teacher_chat","student_faculty","faculty_lesson"];
 var rtJoinState={}; // tb -> "wait"|"ok"|"err": покрыт ли топик живой подпиской
 function rtWsUrl(){ const c=supaCfg(); return c.url.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+c.key+"&vsn=1.0.0"; }
 function rtSend(o){ try{ if(rtSock&&rtSock.readyState===1) rtSock.send(JSON.stringify(o)); }catch(e){} }
@@ -7075,6 +7079,8 @@ function rtOnMsg(m){
   else if(tb==="notices"){ try{ supaPullNotices(); }catch(e){} }
   else {
     if(tb==="users"){ try{ chatPresenceLoad(true); }catch(e){} }
+    if(tb==="faculty_lesson"){ try{ facultyLessonsLoad(true).then(()=>{ if(facLessons.length) facultyLoad(true); }); }catch(e){} }
+    if(tb==="student_faculty"){ try{ facultyLoad(true); }catch(e){} }
     try{ supaPullNow(); }catch(e){}
   }
   try{ rtLastMsg=Date.now(); }catch(e){}
@@ -7324,6 +7330,7 @@ async function supaPullClubTombstones(){
 var FAC_LIST=[{key:"phys-math",i18n:"facPhysMath"},{key:"chem-bio",i18n:"facChemBio"},{key:"humanities",i18n:"facHumanities"}];
 var facRows={}, facClass="", facAt=0, facBusy=false, facSchema=true, facSaving=0;
 var facPickFac="", facLesson=null, facLessonAt=0, facLessonBusy=false;
+var facLessons=[], facLessonsAt=0, facLessonsBusy=false;
 function facultyClasses(){ try{ return CLASSES.filter(c=>/^(8|9)-/.test(String(c||""))); }catch(e){ return []; } }
 function facultyCanUse(me){
   if(!me) return false;
@@ -7394,6 +7401,49 @@ function facultyTeacherClasses(me){
 }
 function facToday(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function facRoster(cls,fac){ try{ return (db[cls]||[]).filter(s=>String(facRows[String(s.id)]||"")===fac); }catch(e){ return []; } }
+// Активные уроки по факультетам на сегодня — нужны маршрутизации вызовов:
+// вызов ученика идёт тому, кто начал урок по его факультету, а не классному.
+async function facultyLessonsLoad(force){
+  if(facLessonsBusy) return;
+  if(!force&&Date.now()-facLessonsAt<15000) return;
+  facLessonsAt=Date.now(); facLessonsBusy=true;
+  try{
+    const r=await supaFetch("faculty_lesson?select=id,faculty,class,day,present,by_login,finished_at&day=eq."+facToday()+"&finished_at=is.null&limit=200");
+    if(r&&r.ok){ const rows=await r.json().catch(()=>[]); if(Array.isArray(rows)) facLessons=rows; }
+  }catch(e){}finally{ facLessonsBusy=false; }
+}
+function facIdsForEvent(ev){
+  const out=[]; const k=ev&&ev.kind;
+  if(k==="call"||k==="med-call"){ if(ev.sid) out.push({id:String(ev.sid),cls:String(ev.cls||"")}); }
+  else if(k==="call-selected"||k==="call-team"){
+    (ev.items||[]).forEach(o=>{ if(o&&o.id) out.push({id:String(o.id),cls:String(o.c||ev.cls||"")}); });
+  }else if(k==="call-class") out.push({id:"",cls:String((ev&&ev.cls)||"")});
+  return out;
+}
+// Урок по факультету, в составе которого есть вызываемый ученик.
+function facLessonMatch(ev){
+  try{
+    const items=facIdsForEvent(ev); if(!items.length) return null;
+    const today=facToday();
+    return (facLessons||[]).find(l=>{
+      if(!l||l.finished_at||String(l.day||"")!==today) return false;
+      return items.some(o=>{
+        if(o.id) return String(facRows[o.id]||"")===String(l.faculty)&&(!o.cls||String(o.cls)===String(l.class));
+        return facRoster(l.class,l.faculty).length>0;
+      });
+    })||null;
+  }catch(e){ return null; }
+}
+function facultyCallTarget(ev){
+  const l=facLessonMatch(ev); if(!l) return false;
+  const me=currentUser();
+  return !!me&&String(l.by_login||"").toLowerCase()===String(me.login||"").toLowerCase();
+}
+function facultyCallOther(ev){
+  const l=facLessonMatch(ev); if(!l) return false;
+  const me=currentUser();
+  return !!me&&String(l.by_login||"").toLowerCase()!==String(me.login||"").toLowerCase();
+}
 async function facLessonLoad(force){
   if(!facPickFac||!facClass) return;
   if(facLessonBusy) return;
@@ -7419,18 +7469,18 @@ async function facLessonStart(){
     const r=await supaFetch("faculty_lesson?on_conflict=faculty,class,day",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({faculty:facPickFac,class:facClass,day:facToday(),present:{}})});
     if(!r||!r.ok) throw 0;
     const rows=await r.json().catch(()=>[]);
-    if(Array.isArray(rows)&&rows[0]) facLesson=rows[0];
+    if(Array.isArray(rows)&&rows[0]){ facLesson=rows[0]; facLessons=facLessons.filter(x=>x.id!==facLesson.id).concat([facLesson]); }
     renderFaculties();
   }catch(e){ toast(t("facLessonFail"),true); }
 }
 function facLessonFinish(){
   if(!facLesson) return;
   const at=new Date().toISOString();
-  facLesson.finished_at=at; renderFaculties(); facLessonSave({finished_at:at});
+  facLesson.finished_at=at; facLessons=facLessons.filter(x=>x.id!==facLesson.id); renderFaculties(); facLessonSave({finished_at:at});
 }
 function facLessonResume(){
   if(!facLesson) return;
-  facLesson.finished_at=null; renderFaculties(); facLessonSave({finished_at:null});
+  facLesson.finished_at=null; facLessons=facLessons.filter(x=>x.id!==facLesson.id).concat([facLesson]); renderFaculties(); facLessonSave({finished_at:null});
 }
 function facToggle(id){
   if(!facLesson||facLesson.finished_at) return;
@@ -8559,7 +8609,10 @@ async function supaPull(){
   // чужие статусы перечитываем только когда открыт чат (лишний egress не нужен).
   try{ if(currentUser()) chatTouch(); }catch(e){}
   try{ if(chatViewActive()) chatPresenceLoad(); }catch(e){}
-  try{ if(facultyActive()) facultyLoad(); }catch(e){}
+  // Факультеты нужны не только на своей вкладке: по ним маршрутизируются
+  // вызовы учеников на учителя, который ведёт урок. Составы (тяжелее) тянем,
+  // только когда уроки реально идут или открыта вкладка.
+  try{ if(currentUser()){ facultyLessonsLoad(); if(facultyActive()||facLessons.length) facultyLoad(); } }catch(e){}
   if(callsClubCol===null){ try{ probeCallsClub(); }catch(e){} }
   try{
     let changed=false;
