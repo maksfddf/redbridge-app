@@ -1215,6 +1215,30 @@ html.standalone-ios body{overscroll-behavior-y:none}
  }
 
 /* Общий чат учителей */
+/* Факультеты 8–9: профильные направления. Классы остаются как есть,
+   факультет — параллельная группа внутри класса. */
+.fac-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.fac-top h2{margin:0;font-size:20px}
+.fac-classes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.fac-chip{border:1px solid var(--line-solid);background:rgba(255,255,255,.7);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--red-text);transition:all .2s var(--ease)}
+.fac-chip:hover{border-color:var(--red);background:var(--red-light)}
+.fac-chip.active{background:linear-gradient(135deg,var(--red),var(--red-dark));border-color:var(--red);color:#fff;box-shadow:0 4px 14px rgba(193,39,45,.3)}
+.fac-chip-n{font-weight:600;opacity:.75;margin-left:2px}
+.fac-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:1000px){.fac-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fac-board{grid-template-columns:1fr}}
+.fac-col{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:110px}
+.fac-col-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fac-col-head b{font-size:13px}
+.fac-col-head span{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fac-student{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line-solid);border-radius:10px;background:rgba(255,255,255,.85);margin-bottom:6px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s var(--ease)}
+.fac-student:hover{border-color:var(--red);transform:translateX(2px)}
+.fac-student .av{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(193,39,45,.12);color:var(--red-text)}
+.fac-empty{color:var(--muted);font-size:12px;padding:6px}
+.fac-note{margin-top:10px;font-size:12px}
+.fac-choice{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line-solid);border-radius:12px;background:#fff;margin-bottom:8px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:left;transition:all .2s var(--ease)}
+.fac-choice:hover{border-color:var(--red);background:var(--red-light)}
+.fac-choice.active{border-color:var(--red);background:var(--red-light);color:var(--red-text)}
 /* Чаты: общий чат и личные переписки */
 .chat-shell{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:min(78vh,720px);min-height:460px;padding:0;overflow:hidden;border-radius:18px}
 .chat-side{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-right:1px solid var(--line-solid);background:rgba(255,255,255,.35)}
@@ -1228,12 +1252,17 @@ html.standalone-ios body{overscroll-behavior-y:none}
 .chat-thread{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px;cursor:pointer;position:relative}
 .chat-thread:hover{background:rgba(193,39,45,.06)}
 .chat-thread.active{background:rgba(193,39,45,.11)}
-.chat-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(193,39,45,.12);color:var(--red-text);font-weight:800;font-size:15px}
+.chat-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(193,39,45,.12);color:var(--red-text);font-weight:800;font-size:15px;position:relative}
+/* Зелёная точка «в сети»: на аватаре в списке чатов и в шапке переписки.
+   Белая обводка держит контраст на любом фоне и цвете аватара. */
+.chat-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#16A34A;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.chat-on{color:#15803D;font-weight:750}
 .chat-thread-main{min-width:0;flex:1}
 .chat-thread-top{display:flex;align-items:baseline;gap:8px}
 .chat-thread-name{font-weight:750;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-thread-time{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
 .chat-thread-last{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-kind-ico{width:12px;height:12px;vertical-align:-1px;margin-right:3px;color:var(--muted)}
 .chat-unread{width:9px;height:9px;border-radius:50%;background:var(--red);flex:0 0 9px}
 .chat-people{padding:4px 8px 12px;border-top:1px solid var(--line-solid);max-height:45%;overflow:auto}
 .chat-people h4{margin:10px 6px 6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -1380,6 +1409,7 @@ html.standalone-ios body{overscroll-behavior-y:none}
     <div class="logo"><img src="redbridge-logo.png" alt="RedBridge" /></div>
     <div class="roles" id="roles">
       <button data-role="teacher" class="active" data-i18n="teacher">Учитель</button>
+      <button data-role="faculties" data-i18n="faculties">Факультеты</button>
       <button data-role="reception" data-i18n="reception">Ресепшен</button>
       <button data-role="exit" data-i18n="exit">Охрана(выход)</button>
       <button data-role="med" data-i18n="med">Медпункт</button>
@@ -1721,6 +1751,22 @@ html.standalone-ios body{overscroll-behavior-y:none}
     </div>
   </section>
 
+  <!-- ФАКУЛЬТЕТЫ 8–9 -->
+  <section class="view" id="view-faculties">
+    <div class="card panel">
+      <div class="fac-top">
+        <h2 data-i18n="faculties">Факультеты</h2>
+        <span class="muted" data-i18n="facSub">8–9 классы: профильные направления</span>
+      </div>
+      <div class="fac-classes" id="facClasses"></div>
+      <div class="toolbar">
+        <input id="facSearch" placeholder="Поиск ученика..." enterkeyhint="search" inputmode="search" oninput="renderFaculties()" data-i18n-ph="facSearchPh" />
+      </div>
+      <div class="fac-board" id="facBoard"></div>
+      <div class="muted fac-note" id="facNote"></div>
+    </div>
+  </section>
+
   <!-- ЧАТЫ -->  <section class="view" id="view-chats">
     <div class="card chat-shell" id="chatShell">
       <aside class="chat-side">
@@ -1746,7 +1792,7 @@ html.standalone-ios body{overscroll-behavior-y:none}
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.6l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
           </button>
           <button class="chat-attach" id="chatMicBtn" type="button" onclick="chatMicToggle()" title="Голосовое сообщение">🎤</button>
-          <button class="chat-attach" id="chatCircleBtn" type="button" style="touch-action:none" onpointerdown="chatCircleStart(event)" onpointerup="chatCircleStop()" onpointercancel="chatCircleStop()" onpointerleave="chatCircleStop()" title="Видеокружок">📹</button>
+          <button class="chat-attach" id="chatCircleBtn" type="button" style="touch-action:none" onpointerdown="chatCircleStart(event)" onpointerup="chatCircleStop()" onpointercancel="chatCircleStop()" onpointerleave="chatCircleStop()" title="Видеокружок"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="1.5" y="6" width="13.5" height="12" rx="3.2"/><path d="M17 10.4v3.2l4.1 2.5c.6.37 1.4-.06 1.4-.77V8.67c0-.71-.8-1.14-1.4-.77L17 10.4Z"/></svg></button>
           <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Написать сообщение…" data-i18n-ph="chatMsgPh" aria-label="Сообщение" onkeydown="chatKey(event)"></textarea>
           <button class="btn btn-go btn-sm" type="submit" data-i18n="chatSend">Отправить</button>
         </form>
@@ -2067,6 +2113,14 @@ Object.assign(I18N.en,{chatStartChat:"Start a chat"});
 Object.assign(I18N.en,{chatEdit:"Edit",chatDelete:"Delete",chatDeleteT:"Delete message?",chatDeleteConfirm:"The message disappears for everyone. This cannot be undone.",chatDeleted:"Message deleted",chatEdited:"edited",chatEditFail:"Could not edit the message",chatDeleteFail:"Could not delete the message",chatHide:"Delete for me",chatOnce:"View-once photo",chatOnceOpen:"🔥 Open once",chatOnceViewed:"🔥 Viewed",chatPhotoOnce:"🔥 Photo",chatCircle:"Video note",circleRelease:"Release to send"});
 Object.assign(I18N.uz,{chatTitle:"Umumiy chat",chatSubtitle:"Xabarlar barcha foydalanuvchilarga ko‘rinadi",chatPlaceholder:"Xabar yozing…",chatSend:"Yuborish",chatEmpty:"Hozircha xabarlar yo‘q. Suhbatni boshlang.",chatConnecting:"Ulanmoqda…",chatOnline:"Onlayn",chatPolling:"Chat yangilanmoqda",chatFail:"Chatni yuklab bo‘lmadi. Internetni tekshiring.",chatSendFail:"Xabar yuborilmadi. Qayta urinib ko‘ring."});
 Object.assign(I18N.uz,{chats:"Chatlar",chatGeneral:"Umumiy chat",chatAllStaff:"Barcha xodimlar",chatNew:"Yangi chat",chatPeople:"Xodimlar",chatSearchPh:"Chat yoki xodimni qidirish...",chatNoThreads:"Hozircha shaxsiy chatlar yo‘q",chatMsgPh:"Xabar yozing…",chatAttach:"Foto yoki video biriktirish",chatPhoto:"Foto",chatVideo:"Video",chatSending:"Yuborilmoqda…",chatUploadFail:"Faylni yuklab bo‘lmadi",chatFileTooBig:"Fayl juda katta (foto 8 MB gacha, video 50 MB gacha)",chatFileBadType:"Faqat foto va video yuborish mumkin",chatRemove:"Olib tashlash",chatMediaFail:"Faylni ochib bo‘lmadi",chatEmptyThread:"Hozircha xabarlar yo‘q",chatYou:"Siz",chatDirect:"Shaxsiy chat",chatLegacy:"Shaxsiy chatlar va media server yangilangandan so‘ng paydo bo‘ladi"});
+// Статус присутствия в чате (v43). Время подставляет t() через {time}.
+Object.assign(I18N.ru,{chatOnlineN:"{n} в сети",chatOffline:"не в сети",chatLastSeenToday:"был(а) в {time}",chatLastSeen:"был(а) {time}"});
+Object.assign(I18N.en,{chatOnlineN:"{n} online",chatOffline:"offline",chatLastSeenToday:"last seen at {time}",chatLastSeen:"last seen {time}"});
+Object.assign(I18N.uz,{chatOnlineN:"{n} onlayn",chatOffline:"oflayn",chatLastSeenToday:"oxirgi marta {time}",chatLastSeen:"oxirgi marta {time}"});
+// Факультеты 8–9 (v44).
+Object.assign(I18N.ru,{faculties:"Факультеты",facSub:"8–9 классы: профильные направления",facUnassigned:"Без факультета",facPhysMath:"Физика-математика",facChemBio:"Химия-биология",facHumanities:"Гуманитарий",facNone:"Без факультета",facPick:"Выберите факультет",facSaved:"Сохранено",facSaveFail:"Не удалось сохранить факультет",facNeedServer:"Сервер не обновлён: примените supabase-faculties-v44.sql",facSearchPh:"Поиск ученика...",facEmpty:"Пусто"});
+Object.assign(I18N.en,{faculties:"Faculties",facSub:"Grades 8–9: profile tracks",facUnassigned:"No faculty",facPhysMath:"Physics & Maths",facChemBio:"Chemistry & Biology",facHumanities:"Humanities",facNone:"No faculty",facPick:"Choose a faculty",facSaved:"Saved",facSaveFail:"Could not save the faculty",facNeedServer:"Server is not updated: apply supabase-faculties-v44.sql",facSearchPh:"Search a student...",facEmpty:"Empty"});
+Object.assign(I18N.uz,{faculties:"Fakultetlar",facSub:"8–9 sinflar: yo‘nalishlar",facUnassigned:"Fakultetsiz",facPhysMath:"Fizika-matematika",facChemBio:"Kimyo-biologiya",facHumanities:"Gumanitar",facNone:"Fakultetsiz",facPick:"Fakultetni tanlang",facSaved:"Saqlandi",facSaveFail:"Fakultetni saqlab bo‘lmadi",facNeedServer:"Server yangilanmagan: supabase-faculties-v44.sql ni qo‘llang",facSearchPh:"O‘quvchini qidirish...",facEmpty:"Bo‘sh"});
 Object.assign(I18N.uz,{updReadonly:"Avtomatik yangilanish mavjud emas: ilova himoyalangan papkada. {v} ni yuklab, yozish mumkin bo‘lgan papkaga oching (Windows uchun, masalan, C:\\RedBridge)."});
 Object.assign(I18N.uz,{updAdminHint:"Windows administrator ruxsatini so‘raydi. Bu Program Files ichidagi fayllarni almashtirish uchun kerak.",updAdminCancel:"Yangilanish bekor qilindi: administrator ruxsatisiz fayllarni almashtirib bo‘lmaydi. Yangilanishni qayta boshlab, Windows so‘rovini tasdiqlang.",updStartFail:"Yangilanish o‘rnatuvchisini ishga tushirib bo‘lmadi. Qayta urinib ko‘ring; yordam bermasa, yangi versiyani qo‘lda yuklab oling.",updProtected:"Avtomatik yangilash mumkin emas: ilova papkasi yozishdan himoyalangan. Yangi versiyani yuklab, qo‘lda o‘rnating.",updInProgress:"Yangilanish allaqachon ketmoqda — qayta ishga tushishni kuting va ikkinchisini boshlamang."});
 Object.assign(I18N.uz,{chatStartChat:"Suhbatni boshlash"});
@@ -2382,13 +2436,15 @@ function loadData(){
 }
 
 // ---------- auth (только Supabase Auth, локальных паролей нет) ----------
-const ROLE_TABS={teacher:["teacher","chats","utils"],reception:["reception","log","chats","utils"],exit:["exit","chats","utils"],med:["med","chats","utils"],ceo:["reception","log","teacher","chats","utils"],guest:["teacher","chats","utils"],duty:["duty","chats","utils"],admin:["teacher","reception","exit","med","utils","chats","log"]};
+const ROLE_TABS={teacher:["teacher","faculties","chats","utils"],reception:["reception","log","chats","utils"],exit:["exit","chats","utils"],med:["med","chats","utils"],ceo:["reception","log","teacher","faculties","chats","utils"],guest:["teacher","chats","utils"],duty:["duty","chats","utils"],admin:["teacher","reception","exit","med","faculties","utils","chats","log"]};
 // Основная роль задаёт профиль, roles добавляет отдельные права (например
 // teacher + duty: классы остаются учительскими, плюс вкладка «Дежурство»).
 function roleTabs(me){
   const out=[];
   const add=r=>{ (ROLE_TABS[r]||[]).forEach(x=>{ if(out.indexOf(x)<0) out.push(x); }); };
   if(me){ add(me.role); (Array.isArray(me.roles)?me.roles:[]).forEach(add); }
+  // Факультеты — только старшей школе (учителя 7–11 классов).
+  if(out.indexOf("faculties")>=0 && !facultyCanUse(me)) out.splice(out.indexOf("faculties"),1);
   // Kundalik и сайт Redbridge — отдельные вкладки у каждого сотрудника.
   if(me && out.indexOf("kundalik")<0) out.push("kundalik");
   if(me && out.indexOf("site")<0) out.push("site");
@@ -2795,7 +2851,7 @@ function siteExternal(){
   }catch(e){}
 }
 function syncClassBar(){  const me=currentUser(); if(!me){ try{document.getElementById("classBar").style.display="none";}catch(e){} return; }
-  const hideFor=["reception","log","med","guest","duty","chats","kundalik","site"];
+  const hideFor=["reception","log","med","guest","duty","chats","faculties","kundalik","site"];
   const tabs=(me&&me.role==="teacher")?myClasses():CLASSES;
   // A teacher with a single class still needs the bar for the seventh-lesson entry.
   const seventhEntry=!!seventhCanUse()&&state.role==="teacher"&&hideFor.indexOf(state.role)<0;
@@ -2984,7 +3040,7 @@ function switchAnim(fn, dir){
     }catch(e){}
   } }, 130);
 }
-const RENDER_BY_ROLE={teacher:"renderTeacher",reception:"renderReception",exit:"renderExit",med:"renderMed",log:"renderLog",utils:"renderUtils",chats:"renderChats",guest:"renderGuest",duty:"renderDuty",site:"renderSite"};
+const RENDER_BY_ROLE={teacher:"renderTeacher",faculties:"renderFaculties",reception:"renderReception",exit:"renderExit",med:"renderMed",log:"renderLog",utils:"renderUtils",chats:"renderChats",guest:"renderGuest",duty:"renderDuty",site:"renderSite"};
 function renderAll(){ const f=RENDER_BY_ROLE[state.role]; if(!f) return; try{ window[f](); }catch(e){ try{console.error(e);}catch(_){} } }
 function dispatchToday(){ try{ return new Date().toISOString().slice(0,10); }catch(e){ return ""; } }
 function dispatchNow(){ try{ const d=new Date(); return d.getHours()*60+d.getMinutes()>=1050; }catch(e){ return false; } }
@@ -7003,7 +7059,10 @@ function rtOnMsg(m){
   try{ supaHeat(60000); }catch(e){}
   if(tb==="calls"||tb==="journal"){ try{ supaPullCalls(); }catch(e){} }
   else if(tb==="notices"){ try{ supaPullNotices(); }catch(e){} }
-  else { try{ supaPullNow(); }catch(e){} }
+  else {
+    if(tb==="users"){ try{ chatPresenceLoad(true); }catch(e){} }
+    try{ supaPullNow(); }catch(e){}
+  }
   try{ rtLastMsg=Date.now(); }catch(e){}
 }
 // Немедленный дельта-опрос таблиц (realtime сказал «что-то изменилось»).
@@ -7244,6 +7303,108 @@ async function supaPullClubTombstones(){
   }
   return {rows:rows,through:through};
 }
+// ---------- факультеты 8–9 ----------
+// Классы остаются как есть; факультет — параллельная группа внутри класса.
+// Данные лежат в отдельной таблице student_faculty, чтобы не трогать
+// синхронизацию учеников и их RLS. Вкладку видят учителя 7–11 классов.
+var FAC_LIST=[{key:"phys-math",i18n:"facPhysMath"},{key:"chem-bio",i18n:"facChemBio"},{key:"humanities",i18n:"facHumanities"}];
+var facRows={}, facClass="", facAt=0, facBusy=false, facSchema=true, facSaving=0;
+function facultyClasses(){ try{ return CLASSES.filter(c=>/^(8|9)-/.test(String(c||""))); }catch(e){ return []; } }
+function facultyCanUse(me){
+  if(!me) return false;
+  if(hasRole(me,"admin")||hasRole(me,"ceo")) return true;
+  const cls=(Array.isArray(me.classes)&&me.classes.length)?me.classes:[me.cls];
+  return cls.some(c=>/^(7|8|9|10|11)(-|$)/.test(String(c||"")));
+}
+function facultyActive(){ try{ const v=document.getElementById("view-faculties"); return !!(v&&v.classList.contains("active")); }catch(e){ return false; } }
+async function facultyLoad(force){
+  if(facBusy) return;
+  if(!force&&Date.now()-facAt<15000) return;
+  facAt=Date.now(); facBusy=true;
+  try{
+    const r=await supaFetch("student_faculty?select=student_id,class,faculty&limit=2000");
+    if(r&&r.ok){
+      let rows=null; try{ rows=await r.json(); }catch(e){ rows=null; }
+      if(Array.isArray(rows)){
+        const m={};
+        rows.forEach(x=>{ if(x&&x.student_id) m[String(x.student_id)]=String(x.faculty||""); });
+        // Пока летит сохранение, не затираем оптимистичную отметку старым ответом.
+        if(!facSaving){ facRows=m; facSchema=true; }
+        if(facultyActive()) renderFaculties();
+      }
+    }else if(r&&(r.status===400||r.status===404)){
+      // Таблицы ещё нет — сервер не обновлён. Вкладка остаётся, но только
+      // показывает предупреждение и не даёт сохранять.
+      facSchema=false; if(facultyActive()) renderFaculties();
+    }
+  }catch(e){}finally{ facBusy=false; }
+}
+async function facultySave(id, cls, faculty){
+  const key=String(id), prev=facRows[key];
+  if(faculty) facRows[key]=faculty; else delete facRows[key];
+  renderFaculties();
+  facSaving++;
+  try{
+    const r=await supaFetch("student_faculty?on_conflict=student_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({student_id:key,class:String(cls||""),faculty:String(faculty||"")})});
+    if(!r||!r.ok) throw 0;
+    toast(t("facSaved"));
+  }catch(e){
+    if(prev!==undefined) facRows[key]=prev; else delete facRows[key];
+    renderFaculties();
+    toast(t("facSaveFail"),true);
+  }finally{ facSaving=Math.max(0,facSaving-1); }
+}
+function facSetClass(c){ facClass=String(c||""); renderFaculties(); }
+function facClose(){ const o=document.getElementById("facOverlay"); if(o) o.remove(); }
+function facChoose(id,key){ facClose(); facultySave(id,facClass,key); }
+function facPick(id){
+  const s=(db[facClass]||[]).find(x=>String(x.id)===String(id)); if(!s) return;
+  const cur=String(facRows[String(id)]||"");
+  const ov=document.createElement("div");
+  ov.className="overlay open"; ov.id="facOverlay";
+  ov.innerHTML="<div class='modal' role='dialog' aria-modal='true'>"
+    +"<h3>"+esc(s.name||"")+"</h3><p>"+esc(facClass)+" · "+esc(t("facPick"))+"</p>"
+    +FAC_LIST.map(f=>"<button class='fac-choice"+(cur===f.key?" active":"")+"' type='button' onclick=\"facChoose('"+jsq(String(id))+"','"+f.key+"')\">"+esc(t(f.i18n))+"</button>").join("")
+    +"<button class='fac-choice"+(cur===""?" active":"")+"' type='button' onclick=\"facChoose('"+jsq(String(id))+"','')\">"+esc(t("facNone"))+"</button>"
+    +"<div class='row'><button class='cancel' type='button' onclick='facClose()'>"+esc(t("close"))+"</button></div></div>";
+  ov.onclick=e=>{ if(e.target===ov) facClose(); };
+  document.body.appendChild(ov);
+  try{ const b=ov.querySelector(".fac-choice"); if(b) b.focus(); }catch(e){}
+}
+function renderFaculties(){
+  if(!facultyCanUse(currentUser())) return;
+  facultyLoad();
+  const classes=facultyClasses();
+  if(!facClass||classes.indexOf(facClass)<0) facClass=classes[0]||"";
+  const chips=document.getElementById("facClasses");
+  if(chips){
+    chips.innerHTML=classes.map(c=>{
+      const list=db[c]||[];
+      const n=list.filter(s=>facRows[String(s.id)]).length;
+      return "<button class='fac-chip"+(c===facClass?" active":"")+"' type='button' onclick=\"facSetClass('"+jsq(c)+"')\">"+esc(c)+" <span class='fac-chip-n'>"+n+"/"+list.length+"</span></button>";
+    }).join("");
+  }
+  const board=document.getElementById("facBoard"); if(!board) return;
+  if(!facSchema){
+    board.innerHTML="<div class='fac-empty'>"+esc(t("facNeedServer"))+"</div>";
+    return;
+  }
+  const q=String((document.getElementById("facSearch")||{}).value||"").trim().toLowerCase();
+  const list=(db[facClass]||[]).filter(s=>!q||String(s.name||"").toLowerCase().includes(q));
+  const cols=[{key:"",name:t("facUnassigned")}].concat(FAC_LIST.map(f=>({key:f.key,name:t(f.i18n)})));
+  board.innerHTML=cols.map(col=>{
+    const items=list.filter(s=>String(facRows[String(s.id)]||"")===col.key);
+    const cards=items.map(s=>{
+      const nm=String(s.name||"");
+      return "<div class='fac-student' onclick=\"facPick('"+jsq(String(s.id))+"')\"><span class='av'>"+esc(chatInitial(nm))+"</span>"+esc(nm)+"</div>";
+    }).join("");
+    return "<div class='fac-col'><div class='fac-col-head'><b>"+esc(col.name)+"</b><span>"+items.length+"</span></div>"
+      +(cards||("<div class='fac-empty'>"+esc(t("facEmpty"))+"</div>"))+"</div>";
+  }).join("");
+  const note=document.getElementById("facNote");
+  if(note) note.textContent="";
+}
+
 // ---------- чаты: общий + личные переписки ----------
 var chatUserLogin="", chatPollT=null, chatBusy=false, chatRealtime=false, chatPollLast=0, chatWakeBound=false;
 // «Удалить у себя»: локально скрытые id, на сервере сообщение остаётся.
@@ -7280,6 +7441,50 @@ function chatStaff(){
 }
 function chatName(login){ const u=chatStaffUser(login); return (u&&(u.name||u.login))||String(login||""); }
 function chatInitial(name){ const s=String(name||"").trim(); return s?s.slice(0,1).toUpperCase():"?"; }
+// ---------- присутствие: кто сейчас в сети ----------
+// Отметку last_seen ставит сервер (rpc/rb_touch), а не часы телефона:
+// у устройств время разъезжается. «В сети» — отметка свежее трёх минут;
+// сам отметчик тикает, только пока вкладка видима (скрытая не считается).
+var CHAT_ONLINE_MS=180000, chatPresence={}, chatPresenceAt=0, chatPresenceBusy=false, chatTouchAt=0;
+function chatSeenAt(login){
+  try{ const t=Date.parse(chatPresence[String(login||"").toLowerCase()]||""); return Number.isFinite(t)?t:0; }catch(e){ return 0; }
+}
+function chatOnline(login){ const t=chatSeenAt(login); return !!t&&Date.now()-t<CHAT_ONLINE_MS; }
+function chatOnlineCount(){ try{ return chatStaff().filter(u=>chatOnline(u.login)).length; }catch(e){ return 0; } }
+function chatSeenText(login){
+  const at=chatSeenAt(login);
+  if(!at) return t("chatOffline");
+  try{
+    const loc=lang==="ru"?"ru-RU":lang==="uz"?"uz-UZ":"en-GB";
+    const d=new Date(at), now=new Date();
+    const hm=d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"});
+    if(d.toDateString()===now.toDateString()) return t("chatLastSeenToday",{time:hm});
+    return t("chatLastSeen",{time:d.toLocaleDateString(loc,{day:"2-digit",month:"2-digit"})+" "+hm});
+  }catch(e){ return ""; }
+}
+function chatViewActive(){
+  try{ const v=document.getElementById("view-chats"); return !!(v&&v.classList.contains("active")); }catch(e){ return false; }
+}
+async function chatTouch(force){
+  try{ if(!currentUser()||!supaTokenSync()) return; }catch(e){ return; }
+  if(!force&&Date.now()-chatTouchAt<45000) return;
+  chatTouchAt=Date.now();
+  try{ await supaReq("rpc/rb_touch",{method:"POST",body:"{}"}); }catch(e){}
+}
+// instant=true — перечитать сразу после realtime-события (но не чаще 2,5 с:
+// админский залив user-строк приходит пачкой из 38 событий).
+async function chatPresenceLoad(instant){
+  if(chatPresenceBusy) return;
+  if(Date.now()-chatPresenceAt<(instant?2500:20000)) return;
+  chatPresenceAt=Date.now(); chatPresenceBusy=true;
+  try{
+    const rows=await supaReqSafe("users?select=login,last_seen&limit=200");
+    if(Array.isArray(rows)){
+      rows.forEach(r=>{ if(r&&r.login) chatPresence[String(r.login).toLowerCase()]=r.last_seen||""; });
+      if(chatViewActive()){ chatRenderThreads(); chatRenderHead(); }
+    }
+  }finally{ chatPresenceBusy=false; }
+}
 // У каждого сотрудника свой цвет кружка: одинаковые «N» у пяти учителей
 // больше не сливаются. Цвет детерминирован логином, поэтому не прыгает
 // при каждом обновлении списка.
@@ -7327,20 +7532,24 @@ function chatRenderThreads(){
   const box=document.getElementById("chatThreadList"); if(!box) return;
   const q=String((document.getElementById("chatSearch")||{}).value||"").trim().toLowerCase();
   const list=chatThreads.filter(th=>!q||String(th.name||"").toLowerCase().includes(q));
+  const sc=box.scrollTop;
   let html="", labeled=false;
   list.forEach(th=>{
     if(!q&&th.key!=="general"&&!labeled){ html+="<div class='chat-list-label'>"+esc(t("chatPeople"))+"</div>"; labeled=true; }
+    const online=th.key!=="general"&&chatOnline(th.key);
     const last=th.last||{};
-    const prev=last.deleted_at?t("chatDeleted"):(String(last.media_type||"")==="image_once"?t("chatPhotoOnce"):String(last.media_type||"")==="image"?t("chatPhoto"):String(last.media_type||"")==="video"?t("chatVideo"):String(last.media_type||"")==="audio"?t("vmsgVoice"):String(last.media_type||"")==="circle"?t("chatCircle"):String(last.body||""));
+    const circleMsg=!last.deleted_at&&String(last.media_type||"")==="circle";
+    const prev=last.deleted_at?t("chatDeleted"):(String(last.media_type||"")==="image_once"?t("chatPhotoOnce"):String(last.media_type||"")==="image"?t("chatPhoto"):String(last.media_type||"")==="video"?t("chatVideo"):String(last.media_type||"")==="audio"?t("vmsgVoice"):circleMsg?t("chatCircle"):String(last.body||""));
     const who=String(last.author_login||"").toLowerCase()===chatUserLogin?t("chatYou")+": ":"";
     const line=prev?(who+prev):(th.key==="general"?(th.sub||""):((th.sub?th.sub+" · ":"")+t("chatStartChat")));
     html+="<div class='chat-thread"+(th.key===chatThread?" active":"")+"' onclick=\"chatOpenThread('"+jsq(th.key)+"')\">"
-      +"<div class='chat-avatar'"+(th.bg?" style='"+th.bg+"'":"")+">"+esc(th.avatar||"#")+"</div>"
+      +"<div class='chat-avatar'"+(th.bg?" style='"+th.bg+"'":"")+">"+esc(th.avatar||"#")+(online?"<span class='chat-dot' title='"+esc(t("chatOnline"))+"'></span>":"")+"</div>"
       +"<div class='chat-thread-main'><div class='chat-thread-top'><span class='chat-thread-name'>"+esc(th.name)+"</span><span class='chat-thread-time'>"+esc(chatTime(last.created_at))+"</span></div>"
-      +"<div class='chat-thread-last'>"+esc(line)+"</div></div>"
+      +"<div class='chat-thread-last'>"+(circleMsg?"<svg class='chat-kind-ico' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><rect x='1.5' y='6' width='13.5' height='12' rx='3.2'/><path d='M17 10.4v3.2l4.1 2.5c.6.37 1.4-.06 1.4-.77V8.67c0-.71-.8-1.14-1.4-.77L17 10.4Z'/></svg>":"")+esc(line)+"</div></div>"
       +(chatThreadUnread(th)?"<span class='chat-unread' aria-hidden='true'></span>":"")+"</div>";
   });
   box.innerHTML=html||("<div class='chat-empty'>"+esc(t("chatNoThreads"))+"</div>");
+  box.scrollTop=sc;
   chatRenderPeople();
   chatUpdateNav();
 }
@@ -7355,11 +7564,20 @@ function chatRenderHead(){
   const peer=document.getElementById("chatPeer"), sub=document.getElementById("chatPeerSub");
   if(chatThread==="general"){
     if(peer) peer.textContent=t("chatGeneral");
-    if(sub){ sub.textContent=t("chatAllStaff"); sub.style.display=""; }
+    const n=chatOnlineCount();
+    if(sub){
+      sub.innerHTML=esc(t("chatAllStaff"))+(n?" · <span class='chat-on'>"+esc(t("chatOnlineN",{n:n}))+"</span>":"");
+      sub.style.display="";
+    }
   }else{
     const u=chatStaffUser(chatThread);
     if(peer) peer.textContent=(u&&(u.name||u.login))||chatThread;
-    if(sub){ sub.textContent=u?chatRoleName(u)+" · "+t("chatDirect"):t("chatDirect"); sub.style.display=""; }
+    if(sub){
+      const base=u?chatRoleName(u)+" · "+t("chatDirect"):t("chatDirect");
+      const on=chatOnline(chatThread);
+      sub.innerHTML=esc(base)+" · "+(on?("<span class='chat-on'>"+esc(t("chatOnline"))+"</span>"):esc(chatSeenText(chatThread)));
+      sub.style.display="";
+    }
   }
   const btn=document.getElementById("chatAttachBtn");
   if(btn) btn.disabled=!chatSchema||chatSending;
@@ -7398,7 +7616,7 @@ function chatRender(){
     }else if(!deleted&&m.media_path&&m.media_type==="circle"){
       const curl=chatMediaUrls[m.media_path];
       media="<button class='chat-circle' id='ccircle_"+esc(m.id)+"' onclick=\"chatOpenMedia('"+jsq(m.media_path)+"','video')\">"
-        +(curl?("<video src='"+esc(curl)+"' muted loop playsinline autoplay></video>"):("<span class='chat-media-ph'>▶ "+esc(t("chatCircle"))+"</span>"))+"</button>";
+        +(curl?("<video src='"+esc(curl)+"' muted loop playsinline autoplay></video>"):("<span class='chat-media-ph' style='justify-content:center;width:100%;height:100%;padding:0;color:#fff'><svg viewBox='0 0 24 24' width='15' height='15' fill='currentColor' aria-hidden='true'><rect x='1.5' y='6' width='13.5' height='12' rx='3.2'/><path d='M17 10.4v3.2l4.1 2.5c.6.37 1.4-.06 1.4-.77V8.67c0-.71-.8-1.14-1.4-.77L17 10.4Z'/></svg>"+esc(t("chatCircle"))+"</span>"))+"</button>";
     }
     const body=deleted
       ?("<div class='chat-body chat-deleted'>"+esc(t("chatDeleted"))+"</div>")
@@ -7945,6 +8163,7 @@ function chatSetUser(me){
 function renderChats(){
   const me=currentUser();
   if(!chatAllowed(me)){ return; }
+  chatTouch(); chatPresenceLoad(true);
   chatSeen[chatThread]=chatSeenMark(); chatSeenSave();
   chatRenderHead(); chatRenderThreads(); chatRender();
   if(!chatThreads.length&&!chatThreadsBusy) chatThreadsLoad(true);
@@ -8218,6 +8437,11 @@ function mergeUsersCloud(rows){
 async function supaPull(){
   if(supaMode()!=="cloud") return;
   try{ if(document.hidden) return; }catch(e){}
+  // Присутствие в чате: пока вкладка на экране, раз в ~45 с отмечаемся сами;
+  // чужие статусы перечитываем только когда открыт чат (лишний egress не нужен).
+  try{ if(currentUser()) chatTouch(); }catch(e){}
+  try{ if(chatViewActive()) chatPresenceLoad(); }catch(e){}
+  try{ if(facultyActive()) facultyLoad(); }catch(e){}
   if(callsClubCol===null){ try{ probeCallsClub(); }catch(e){} }
   try{
     let changed=false;
@@ -9570,7 +9794,7 @@ uz:{name:"Rita",sub:"shaxsiy yordamchi",
  hintAbsent:"Kim yo'q?",hintAbsentQ:"darsda kim yo'q",hintMed:"Hamshira",hintMedQ:"kim hamshira oldida",hintOut:"Kim chiqdi?",hintOutQ:"kim maktabdan chiqdi",hintSummary:"Umumiy holat",hintSummaryQ:"umumiy holat",hintLesson:"Dars haqida",hintLessonQ:"darsda nima ketmoqda",
  placeholder:"O'quvchi yoki ilova haqida so'rang…"}
 };
-var assistMsgs=[], assistTyping=false, assistBusy=false, assistTimer=null;
+var assistMsgs=[], assistTyping=false, assistBusy=false, assistTimer=null, assistWatch=null;
 // Ученик, с которым сотрудник только что работал (вызвал, отправил в медпункт,
 // отметил на уроке…). Даёт контекст для фраз «этот ученик», «его статус».
 var assistFocus=null, assistLastKey="", assistLastT=0;
@@ -9969,8 +10193,8 @@ function astAnswer(q){
   }catch(e){ return astText("error"); }
 }
 function assistShow(v){ try{ const f=document.getElementById("assistFab"); if(f){ f.style.display=v?"grid":"none"; f.setAttribute("aria-expanded","false"); } if(!v) assistClose(); }catch(e){} }
-function assistOnLogin(){ try{ if(assistTimer) clearTimeout(assistTimer); assistTimer=null; assistMsgs=[]; assistTyping=false; assistBusy=false; assistShow(true); assistApplyI18n(); }catch(e){} }
-function assistOnLogout(){ try{ if(assistTimer) clearTimeout(assistTimer); assistTimer=null; assistMsgs=[]; assistTyping=false; assistBusy=false; assistShow(false); }catch(e){} }
+function assistOnLogin(){ try{ if(assistTimer) clearTimeout(assistTimer); if(assistWatch) clearTimeout(assistWatch); assistTimer=null; assistWatch=null; assistMsgs=[]; assistTyping=false; assistBusy=false; assistShow(true); assistApplyI18n(); }catch(e){} }
+function assistOnLogout(){ try{ if(assistTimer) clearTimeout(assistTimer); if(assistWatch) clearTimeout(assistWatch); assistTimer=null; assistWatch=null; assistMsgs=[]; assistTyping=false; assistBusy=false; assistShow(false); }catch(e){} }
 function assistApplyI18n(){
   try{
     const n=document.getElementById("assistName"), s=document.getElementById("assistSub");
@@ -10553,10 +10777,26 @@ function assistSend(text){
     try{ const key=q+"|"+((state&&state.cls)||""); const t=Date.now(); if(assistLastKey===key&&t-assistLastT<4000) return; assistLastKey=key; assistLastT=t; }catch(e){}
     assistPush("me",q);
     assistBusy=true; assistTyping=true; assistRender();
+    // Страховка: если сеть или edge-функция подвисли и промис не завершился,
+    // чат не должен навсегда остаться в «печатает». Через 22 с отвечаем сами.
+    if(assistWatch){ try{ clearTimeout(assistWatch); }catch(e){} }
+    assistWatch=setTimeout(()=>{
+      assistWatch=null;
+      if(!assistBusy) return;
+      assistBusy=false; assistTyping=false;
+      try{ assistPush("bot",astText("aiBusy")); }catch(e){}
+      try{ assistRender(); }catch(e){}
+    },22000);
     assistTimer=setTimeout(()=>{
       assistTimer=null;
-      assistResolve(q).then(ans=>{ assistTyping=false; assistBusy=false; assistPush("bot",ans||astText("unknown")); })
-        .catch(()=>{ assistTyping=false; assistBusy=false; assistPush("bot",astText("error")); });
+      assistResolve(q).then(ans=>{
+        if(assistWatch){ try{ clearTimeout(assistWatch); }catch(e){} assistWatch=null; }
+        assistTyping=false; assistBusy=false; assistPush("bot",ans||astText("unknown"));
+      })
+        .catch(()=>{
+          if(assistWatch){ try{ clearTimeout(assistWatch); }catch(e){} assistWatch=null; }
+          assistTyping=false; assistBusy=false; assistPush("bot",astText("error"));
+        });
     },240);
   }catch(e){}
 }
