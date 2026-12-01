@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="RedBridge" />
 <meta name="theme-color" content="#C1272D" />
-<meta name="app-version" content="v5.5.77" />
+<meta name="app-version" content="v5.5.78" />
 <!-- Приложение — один инлайновый скрипт, поэтому script-src вынужденно
      допускает 'unsafe-inline'. Зато default-src/connect-src закрывают
      подгрузку чужих скриптов и утечку данных на сторонние хосты:
@@ -2135,6 +2135,10 @@ Object.assign(I18N.uz,{faculties:"Fakultetlar",facSub:"8–9 sinflar: yo‘nalis
 Object.assign(I18N.ru,{facStart:"Начать урок",facFinish:"Завершить",facResume:"Возобновить",facStarted:"Урок идёт с {t}",facFinished:"Урок завершён в {t}",facMarked:"Отмечено {n} из {m}",facNoStudents:"Администратор ещё не распределил учеников",facNeedStart:"Сначала начните урок",facLessonFail:"Не удалось сохранить урок"});
 Object.assign(I18N.en,{facStart:"Start lesson",facFinish:"Finish",facResume:"Resume",facStarted:"Lesson started at {t}",facFinished:"Lesson finished at {t}",facMarked:"Marked {n} of {m}",facNoStudents:"The admin has not assigned students yet",facNeedStart:"Start the lesson first",facLessonFail:"Could not save the lesson"});
 Object.assign(I18N.uz,{facStart:"Darsni boshlash",facFinish:"Yakunlash",facResume:"Davom ettirish",facStarted:"Dars {t} dan beri",facFinished:"Dars {t} da yakunlandi",facMarked:"{m} dan {n} belgilandi",facNoStudents:"Administrator hali o‘quvchilarni taqsimlamagan",facNeedStart:"Avval darsni boshlang",facLessonFail:"Darsni saqlab bo‘lmadi"});
+// Урок из двух групп: две кнопки выбора группы.
+Object.assign(I18N.ru,{group1:"1 группа",group2:"2 группа",groupN:"Группа {n}"});
+Object.assign(I18N.en,{group1:"Group 1",group2:"Group 2",groupN:"Group {n}"});
+Object.assign(I18N.uz,{group1:"1-guruh",group2:"2-guruh",groupN:"{n}-guruh"});
 Object.assign(I18N.uz,{updReadonly:"Avtomatik yangilanish mavjud emas: ilova himoyalangan papkada. {v} ni yuklab, yozish mumkin bo‘lgan papkaga oching (Windows uchun, masalan, C:\\RedBridge)."});
 Object.assign(I18N.uz,{updAdminHint:"Windows administrator ruxsatini so‘raydi. Bu Program Files ichidagi fayllarni almashtirish uchun kerak.",updAdminCancel:"Yangilanish bekor qilindi: administrator ruxsatisiz fayllarni almashtirib bo‘lmaydi. Yangilanishni qayta boshlab, Windows so‘rovini tasdiqlang.",updStartFail:"Yangilanish o‘rnatuvchisini ishga tushirib bo‘lmadi. Qayta urinib ko‘ring; yordam bermasa, yangi versiyani qo‘lda yuklab oling.",updProtected:"Avtomatik yangilash mumkin emas: ilova papkasi yozishdan himoyalangan. Yangi versiyani yuklab, qo‘lda o‘rnating.",updInProgress:"Yangilanish allaqachon ketmoqda — qayta ishga tushishni kuting va ikkinchisini boshlamang."});
 Object.assign(I18N.uz,{chatStartChat:"Suhbatni boshlash"});
@@ -2561,7 +2565,7 @@ function resumeSession(login){
     }).catch(()=>{ try{ logout(); }catch(e){} });
   }catch(e){ try{ logout(); }catch(e){} }
 }
-const APP_VER="v5.5.77";
+const APP_VER="v5.5.78";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
 function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
@@ -3143,17 +3147,33 @@ function renderLessonPanel(){
     const n=Object.values(L.present).filter(Boolean).length;
     let mineP=true;
     try{ const meP=currentUser(); if(meP&&meP.role==="teacher"&&L.by&&meP.login&&String(L.by).toLowerCase()!==String(meP.login).toLowerCase()) mineP=false; }catch(e){}
-    p.innerHTML="<h3>"+t("lessonGo",{c:esc(clsName(state.cls)),subj:subjFrag(L.subject)})+"</h3>"
+    p.innerHTML="<h3>"+t("lessonGo",{c:esc(clsName(state.cls)),subj:subjFrag(L.subject)})+(L.grp?" · "+esc(t("groupN",{n:L.grp})):"")+"</h3>"
       +"<div class='muted' style='margin-top:8px;line-height:1.8'>"+t("startedAt",{t:esc(L.startedAt)})+"<br>"+t("teacherIs",{t:esc(dn(lessonOwnerName(L)||panelTeacher(state.cls)||"—"))})+"<br>"+t("inLessonN",{n})+"</div>"
       +(mineP?"<div class='row-btns'><button class='btn btn-go' onclick='finishLesson()'>"+t("finishLesson")+"</button></div>":"");
   }else{
+    const two=ttTwoGroups(state.cls);
+    const startBtns=two
+      ?("<button class='btn btn-go' onclick='startLesson(1)'>"+t("group1")+"</button>"
+        +"<button class='btn btn-go' onclick='startLesson(2)'>"+t("group2")+"</button>")
+      :("<button class='btn btn-go' onclick='startLesson()'>"+t("startLesson")+"</button>");
     p.innerHTML="<h3>"+((state.seventh||seventhFriday)?t("createLesson7"):t("createLesson",{c:esc(clsName(state.cls))}))+"</h3>"
       +"<div class='muted' style='margin-top:8px;line-height:1.8'>"+t("teacherIs",{t:esc(dn(panelTeacher(state.cls)||"—"))})+"</div>"
-      +"<div class='row-btns'><button class='btn btn-go' onclick='startLesson()'>"+t("startLesson")+"</button></div>";
+      +"<div class='row-btns'>"+startBtns+"</div>";
   }
 }
 let lessonLock=0;
-function startLesson(){
+// Урок из двух групп: учитель выбирает свою группу кнопкой. Номер пишется
+// в урок, чтобы в шапке было видно, какая группа идёт.
+let pendingGrp=0;
+function ttTwoGroups(c){
+  try{
+    const ti=astTtInfo(c); const r=ti&&ti.cur; if(!r) return false;
+    const s=String(r.teacher||"")+" "+String(r.subj||"");
+    return /\bG1\b/i.test(s)&&/\bG2\b/i.test(s);
+  }catch(e){ return false; }
+}
+function startLesson(grp){
+  pendingGrp=Number(grp)||0;
   // Один активный урок на класс: чужие кабинеты не блокируют друг друга.
   if(activeLesson()){ return; }
   const me=currentUser();
@@ -3217,6 +3237,7 @@ function startLesson(){
 }
 async function startLessonGo(subj, meta){
   meta=meta||{};
+  const grp=Number(pendingGrp)||0; pendingGrp=0;
   const tn=Date.now(); if(tn-lessonLock<1500) return; lessonLock=tn;
   const me=currentUser();
   const cls=state.cls;
@@ -3235,7 +3256,7 @@ async function startLessonGo(subj, meta){
   const present={};
   db[cls].forEach(s=>{ if(s.status!=="out") present[s.id]=true; });
   const subBy=String(meta.subBy||"").trim(), coverFor=String(meta.coverFor||"").trim();
-  lessons[cls]={active:true, startedAt:now(), present, subject:subj||"", by:(me&&me.login)||"", subBy:subBy, coverFor:coverFor};
+  lessons[cls]={active:true, startedAt:now(), present, subject:subj||"", by:(me&&me.login)||"", subBy:subBy, coverFor:coverFor, grp:grp};
   const _who=subBy?(subBy+(coverFor?" → "+coverFor:"")):(panelTeacher(cls)||"");
   logAdd("lessonLogStart", {c:cls,tch:esc(dn(_who)),subj:subjFrag(subj)});
   try{ wheelSkipped[cls]={}; wheelLastWin=null; }catch(e){}
@@ -3253,7 +3274,7 @@ function finishLesson(){
   const pr=(L&&L.present)||{};
   const n=Object.values(pr).filter(Boolean).length;
   try{ (db[state.cls]||[]).forEach(s=>{ if(s.called){ s.called=false; s.calledBy=""; s.calledAt=0; stuTouch(s); try{ touchStu(s.id); }catch(e){} } }); }catch(e){}
-  lessons[state.cls]={active:false, startedAt:L.startedAt||now(), present:pr, subject:L.subject||"", by:L.by||"", subBy:L.subBy||"", coverFor:L.coverFor||""};
+  lessons[state.cls]={active:false, startedAt:L.startedAt||now(), present:pr, subject:L.subject||"", by:L.by||"", subBy:L.subBy||"", coverFor:L.coverFor||"", grp:L.grp||0};
   logAdd("lessonLogEnd", {c:state.cls,n:n,subj:subjFrag(L.subject)});
   try{ cancelWheelSpin(); }catch(e){}
   try{ pushNow(); }catch(e){}
@@ -8510,7 +8531,7 @@ async function supaPushAll(){
     const ls=[];
     Object.keys(lessons||{}).filter(c=>role==="admin"||role==="ceo"||role==="guest"||(role==="teacher"&&(myClsList.indexOf(c)>=0||c===state.cls))).forEach(c=>{
       const L=lessons[c]||{};
-      const row={cls:c,active:!!L.active,started_at:L.startedAt||"",present:L.present||{},subject:L.subject||"",by_login:String(L.by||"").toLowerCase().trim(),sub_by:String(L.subBy||""),cover_for:String(L.coverFor||"")};
+      const row={cls:c,active:!!L.active,started_at:L.startedAt||"",present:L.present||{},subject:L.subject||"",by_login:String(L.by||"").toLowerCase().trim(),sub_by:String(L.subBy||""),cover_for:String(L.coverFor||""),grp:Number(L.grp)||0};
       const h=hashStr(JSON.stringify(row));
       if(supaSentLessons[c]!==h) ls.push({row:Object.assign({},row,{updated_at:now}),h:h,cls:c});
     });
@@ -8745,12 +8766,12 @@ async function supaPull(){
     });
     // ls загружен выше (Promise.all)
     (ls||[]).forEach(r=>{
-      const o={active:!!r.active,startedAt:r.started_at||"",present:r.present||{},subject:r.subject||"",by:r.by_login||"",subBy:r.sub_by||"",coverFor:r.cover_for||""};
+      const o={active:!!r.active,startedAt:r.started_at||"",present:r.present||{},subject:r.subject||"",by:r.by_login||"",subBy:r.sub_by||"",coverFor:r.cover_for||"",grp:Number(r.grp)||0};
       if(lessons[r.cls]){ if(JSON.stringify(lessons[r.cls])!==JSON.stringify(o)){ lessons[r.cls]=o; changed=true; } }
       else{ lessons[r.cls]=o; changed=true; }
       // Отпечаток: иначе supaPushAll считает урок изменённым и шлёт его
       // в облако при каждом цикле (updated_at=now() у всех классов).
-      try{ supaSentLessons[r.cls]=hashStr(JSON.stringify({cls:r.cls,active:o.active,started_at:o.startedAt,present:o.present,subject:o.subject,by_login:String(o.by||"").toLowerCase().trim(),sub_by:o.subBy,cover_for:o.coverFor})); }catch(e){}
+      try{ supaSentLessons[r.cls]=hashStr(JSON.stringify({cls:r.cls,active:o.active,started_at:o.startedAt,present:o.present,subject:o.subject,by_login:String(o.by||"").toLowerCase().trim(),sub_by:o.subBy,cover_for:o.coverFor,grp:o.grp})); }catch(e){}
       if(r.updated_at&&r.updated_at>supaMark.lessons) supaMark.lessons=r.updated_at;
     });
     // tm загружен выше (Promise.all)
