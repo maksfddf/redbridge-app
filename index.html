@@ -6627,6 +6627,13 @@ function showCallOverlay(name, dest, kind, by, cls, voiceText, kick){
   document.getElementById("callDestLabel").textContent=dest;
   document.getElementById("callMeta").textContent=[cls,kind,by].filter(Boolean).join(", ");
   document.getElementById("callOverlay").classList.add("open");
+  // Окно свёрнуто в трей или не в фокусе — дублируем системным уведомлением,
+  // иначе вызов виден только после разворота окна.
+  try{
+    if(window.rbSecure&&typeof window.rbSecure.notify==="function"&&(document.hidden||!document.hasFocus())){
+      window.rbSecure.notify(t("callLabel")+": "+name,[cls,dest,kind].filter(Boolean).join(" · "));
+    }
+  }catch(e){}
   try{ rbVibrate([300,120,300,120,300]); }catch(e){}
   clearTimeout(callTimer);
   callTimer=setTimeout(hideCallOverlay,30000);
