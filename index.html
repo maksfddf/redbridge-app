@@ -2565,7 +2565,7 @@ function resumeSession(login){
     }).catch(()=>{ try{ logout(); }catch(e){} });
   }catch(e){ try{ logout(); }catch(e){} }
 }
-const APP_VER="v5.5.80";
+const APP_VER="v5.5.81";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
 function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
@@ -6067,8 +6067,8 @@ function renderThemeBtns(){ try{ applyTheme(currentTheme()); }catch(e){} }
 function rbPerfOn(){ try{ return document.documentElement.classList.contains("perf"); }catch(e){ return false; } }
 function rbPerfIntervals(){
   try{
-    if(rbPerfOn()){ SUPA_FAST_MS=3000; SUPA_SLOW_MS=45000; RB_WARN5_MS=60000; RB_SCHED_MS=60000; }
-    else{ SUPA_FAST_MS=1500; SUPA_SLOW_MS=10000; RB_WARN5_MS=30000; RB_SCHED_MS=30000; }
+    if(rbPerfOn()){ SUPA_FAST_MS=1000; SUPA_SLOW_MS=45000; RB_WARN5_MS=60000; RB_SCHED_MS=60000; }
+    else{ SUPA_FAST_MS=1000; SUPA_SLOW_MS=10000; RB_WARN5_MS=30000; RB_SCHED_MS=30000; }
   }catch(e){}
 }
 function renderPerfBtn(){ try{ const b=document.getElementById("perfBtn"); if(b) b.textContent=t(rbPerfOn()?"perfIsOn":"perfIsOff"); }catch(e){} }
@@ -7155,7 +7155,7 @@ let supaJPushed=0, supaCPushed=0, supaBusy=false, supaUsersSig="";
 // мёртвом хабе, SUPA_SLOW_MS — данные (отправки действий всё равно мгновенные).
 // Фоновая вкладка не опрашивается, users/board — каждый 10-й медленный цикл,
 // recovery журнала+звонков — каждый 10-й медленный цикл (страховка хаба).
-let SUPA_FAST_MS=1500, SUPA_SLOW_MS=10000;
+let SUPA_FAST_MS=1000, SUPA_SLOW_MS=10000;
 // Интервалы, которые в режиме экономии растягиваются (см. rbPerfIntervals).
 let RB_WARN5_MS=30000, RB_SCHED_MS=30000;
 let supaSlowN=0;
@@ -9242,7 +9242,8 @@ async function supaPullFast(){
   // Realtime delivers instantly; the light student poll is the safety net and
   // runs even when the websocket is down, so statuses never wait for the slow loop.
   try{ await supaPullStudentsFast(); }catch(e){}
-  if(!rtCovered()) await supaPullCalls();
+  // Calls must not hold the next student poll back.
+  if(!rtCovered()) { try{ supaPullCalls().catch(()=>{}); }catch(e){} }
 }
 var announcedIds={};
 function remoteCallOverlay(r){
@@ -9304,7 +9305,7 @@ function supaLoopFast(){
   if(supaMode()!=="cloud") return;
   try{
     const hot=Date.now()<supaHotUntil;
-    supaFastT=setTimeout(supaLoopFast,hot?1000:SUPA_FAST_MS);
+    supaFastT=setTimeout(supaLoopFast,hot?700:SUPA_FAST_MS);
   }catch(e){}
   if(supaFastBusy) return;
   supaFastBusy=true;
