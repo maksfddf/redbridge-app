@@ -2565,7 +2565,7 @@ function resumeSession(login){
     }).catch(()=>{ try{ logout(); }catch(e){} });
   }catch(e){ try{ logout(); }catch(e){} }
 }
-const APP_VER="v5.5.79";
+const APP_VER="v5.5.80";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
 function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
@@ -6067,8 +6067,8 @@ function renderThemeBtns(){ try{ applyTheme(currentTheme()); }catch(e){} }
 function rbPerfOn(){ try{ return document.documentElement.classList.contains("perf"); }catch(e){ return false; } }
 function rbPerfIntervals(){
   try{
-    if(rbPerfOn()){ SUPA_FAST_MS=12000; SUPA_SLOW_MS=45000; RB_WARN5_MS=60000; RB_SCHED_MS=60000; }
-    else{ SUPA_FAST_MS=5000; SUPA_SLOW_MS=20000; RB_WARN5_MS=30000; RB_SCHED_MS=30000; }
+    if(rbPerfOn()){ SUPA_FAST_MS=3000; SUPA_SLOW_MS=45000; RB_WARN5_MS=60000; RB_SCHED_MS=60000; }
+    else{ SUPA_FAST_MS=1500; SUPA_SLOW_MS=10000; RB_WARN5_MS=30000; RB_SCHED_MS=30000; }
   }catch(e){}
 }
 function renderPerfBtn(){ try{ const b=document.getElementById("perfBtn"); if(b) b.textContent=t(rbPerfOn()?"perfIsOn":"perfIsOff"); }catch(e){} }
@@ -7155,7 +7155,7 @@ let supaJPushed=0, supaCPushed=0, supaBusy=false, supaUsersSig="";
 // мёртвом хабе, SUPA_SLOW_MS — данные (отправки действий всё равно мгновенные).
 // Фоновая вкладка не опрашивается, users/board — каждый 10-й медленный цикл,
 // recovery журнала+звонков — каждый 10-й медленный цикл (страховка хаба).
-let SUPA_FAST_MS=5000, SUPA_SLOW_MS=20000;
+let SUPA_FAST_MS=1500, SUPA_SLOW_MS=10000;
 // Интервалы, которые в режиме экономии растягиваются (см. rbPerfIntervals).
 let RB_WARN5_MS=30000, RB_SCHED_MS=30000;
 let supaSlowN=0;
@@ -9212,13 +9212,37 @@ async function supaPullCalls(){
   try{ supaCallsBusy=false; }catch(e){}
   return false;
 }
+// Safety net for the roster: Realtime is instant, but a blocked websocket
+// must not fall back to the 20-60s slow loop. This students-only delta query
+// is small and keeps attendance under ~1.5 s even if Realtime is down.
+async function supaPullStudentsFast(){
+  if(supaMode()!=="cloud") return false;
+  try{ if(document.hidden) return false; }catch(e){}
+  if(supaRunning) return false;
+  const st=await supaReqSafe("students?select=id,status,time,updated_at&updated_at=gt."+pq(supaMark.students)+"&order=updated_at&limit=2000");
+  if(!st||!Array.isArray(st)||!st.length) return false;
+  const idx={}; CLASSES.forEach(c=>{ const a=db[c]||[]; for(let k=0;k<a.length;k++) idx[a[k].id]=a[k]; });
+  let changed=false;
+  for(const r of st){
+    if(r.updated_at&&r.updated_at>supaMark.students) supaMark.students=r.updated_at;
+    const s=idx[r.id]; if(!s) continue;
+    const srv=Date.parse(r.updated_at||0)||0;
+    const loc=Number(s.localChangedAt||0)||Number(s.calledAt||0)||0;
+    if(srv<loc) continue;
+    if(s.status!==r.status){ s.status=r.status; changed=true; }
+    const t=r.time||"";
+    if((s.time||"")!==t){ s.time=t; changed=true; }
+  }
+  if(changed){ try{ renderAll(); }catch(e){} }
+  return changed;
+}
 async function supaPullFast(){
   if(supaMode()!=="cloud") return;
   try{ if(document.hidden) return; }catch(e){}
-  // Realtime покрывает всё — входящее уже пришло мгновенно, REST молчит
-  // (экономия egress под 38 устройств). Покрытия нет — полный опрос как раньше.
-  if(rtCovered()) return;
-  await supaPullCalls();
+  // Realtime delivers instantly; the light student poll is the safety net and
+  // runs even when the websocket is down, so statuses never wait for the slow loop.
+  try{ await supaPullStudentsFast(); }catch(e){}
+  if(!rtCovered()) await supaPullCalls();
 }
 var announcedIds={};
 function remoteCallOverlay(r){
@@ -9280,7 +9304,7 @@ function supaLoopFast(){
   if(supaMode()!=="cloud") return;
   try{
     const hot=Date.now()<supaHotUntil;
-    supaFastT=setTimeout(supaLoopFast,hot?2000:SUPA_FAST_MS);
+    supaFastT=setTimeout(supaLoopFast,hot?1000:SUPA_FAST_MS);
   }catch(e){}
   if(supaFastBusy) return;
   supaFastBusy=true;
