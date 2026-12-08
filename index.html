@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta name="author" content="Vanin Makar (maksfddf)">
+<meta name="copyright" content="© 2026 Vanin Makar (maksfddf). Все права защищены.">
+<meta name="generator" content="RedBridge — Vanin Makar (maksfddf)">
+<meta name="dcterms.rights" content="© 2026 Vanin Makar (maksfddf). Все права защищены.">
+<!-- Original work: © 2026 Vanin Makar (maksfddf). All rights reserved. -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>RedBridge — Внутренняя система</title>
@@ -12,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="RedBridge" />
 <meta name="theme-color" content="#C1272D" />
-<meta name="app-version" content="v5.5.78" />
+<meta name="app-version" content="v5.5.81" />
 <!-- Приложение — один инлайновый скрипт, поэтому script-src вынужденно
      допускает 'unsafe-inline'. Зато default-src/connect-src закрывают
      подгрузку чужих скриптов и утечку данных на сторонние хосты:
@@ -1460,6 +1465,8 @@ html.standalone-ios body{overscroll-behavior-y:none}
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
             <span data-i18n="logout">Выйти</span>
           </button>
+          <div class="settings-sep"></div>
+          <div class="muted" id="rbCredit" style="font-size:11px;padding:6px 12px;text-align:center">© 2026 Vanin Makar (maksfddf)</div>
         </div>
       </div>
       <span class="muted" id="jsok" style="font-size:11px">js:off</span>
@@ -2566,9 +2573,10 @@ function resumeSession(login){
   }catch(e){ try{ logout(); }catch(e){} }
 }
 const APP_VER="v5.5.81";
+const APP_AUTHOR="© 2026 Vanin Makar (maksfddf)";
 var splashDone=false;
 function hideSplash(){ if(splashDone) return; splashDone=true; try{ document.getElementById("splash").classList.add("hide"); }catch(e){} try{ const v=document.getElementById("splashVid"); if(v) v.pause(); }catch(e){} setTimeout(()=>{ try{ document.getElementById("splash").remove(); }catch(e){} },600); }
-function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER; }catch(e){} }
+function setVer(){ try{ document.getElementById("jsok").textContent=APP_VER; }catch(e){} try{ var _lv=document.getElementById("loginVer"); if(_lv) _lv.textContent=APP_VER+" · "+APP_AUTHOR; }catch(e){} }
 function checkNewDay(){
   // FIX phantom-called: сброс «новый день» — при старте и периодически.
   try{
@@ -11055,6 +11063,64 @@ try{ renderClassTabs(); renderAll(); }catch(e){ try{console.error(e);}catch(_){}
 try{ if(updAvail()) setTimeout(function(){ try{ updateCheck(true); }catch(e){} }, 1200); }catch(e){}
 loadCreds();
 try{ setVer(); }catch(e){}
+
+/* Authorship guard: © 2026 Vanin Makar (maksfddf). All rights reserved.
+   Имя автора продублировано в мета-тегах, в интерфейсе, в JS-константе и в
+   base64-копии. Если один слой удалить или заменить, остальные восстановят
+   подпись при следующей проверке (раз в несколько секунд). */
+(function(){
+  var A="Vanin Makar (maksfddf)";
+  var A64="VmFuaW4gTWFrYXIgKG1ha3NmZGRmKQ==";
+  var C="© 2026 Vanin Makar (maksfddf). Все права защищены.";
+  try{ var d=atob(A64); if(d && d!==A) A=d; }catch(e){}
+  try{
+    if(!window.__RB_AUTHOR__){
+      Object.defineProperty(window,"__RB_AUTHOR__",{
+        value:Object.freeze({app:"RedBridge",author:A,copyright:C}),
+        writable:false,configurable:false,enumerable:true
+      });
+    }
+  }catch(e){}
+  function meta(name,content){
+    try{
+      var h=document.head; if(!h) return;
+      var m=h.querySelector('meta[name="'+name+'"]');
+      if(!m){ m=document.createElement("meta"); m.setAttribute("name",name); h.appendChild(m); }
+      if(m.getAttribute("content")!==content) m.setAttribute("content",content);
+    }catch(e){}
+  }
+  function credit(){
+    try{
+      var el=document.getElementById("rbCredit");
+      var menu=document.getElementById("settingsMenu");
+      if(!el && menu){
+        el=document.createElement("div");
+        el.id="rbCredit"; el.className="muted";
+        el.style.cssText="font-size:11px;padding:6px 12px;text-align:center";
+        menu.appendChild(el);
+      }
+      if(el && el.textContent!==C) el.textContent=C;
+    }catch(e){}
+  }
+  function stamp(){
+    try{
+      var d=document.documentElement;
+      d.setAttribute("data-app","RedBridge");
+      d.setAttribute("data-author",A);
+    }catch(e){}
+  }
+  function brand(){
+    try{
+      var lv=document.getElementById("loginVer");
+      if(lv && lv.textContent.indexOf(A)<0) lv.textContent=APP_VER+" · © 2026 "+A;
+    }catch(e){}
+  }
+  function all(){ meta("author",A); meta("copyright",C); meta("generator","RedBridge — "+A); meta("dcterms.rights",C); credit(); brand(); stamp(); }
+  all();
+  try{ setInterval(all, 4000); }catch(e){}
+  try{ document.addEventListener("visibilitychange", all); }catch(e){}
+  try{ console.log("%cRedBridge","color:#c1272d;font-weight:700","— © 2026 "+A+". Все права защищены."); }catch(e){}
+})();
 </script>
 </body>
 </html>

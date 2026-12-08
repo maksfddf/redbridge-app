@@ -1,3 +1,5 @@
+/* © 2026 Vanin Makar (maksfddf). All rights reserved. */
+/* Proprietary. Third-party components keep their own licenses. */
 (function (root, factory) {
   const api = factory();
 

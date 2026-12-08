@@ -1,3 +1,5 @@
+/* © 2026 Vanin Makar (maksfddf). All rights reserved. */
+/* Proprietary. Third-party components keep their own licenses. */
 // RedBridge — Service Worker для Web Push (iPhone/Android/десктоп).
 // Задача одна: показать системное уведомление, когда приложение закрыто.
 // Кэширования нет специально — приложение всегда должно открываться свежим.

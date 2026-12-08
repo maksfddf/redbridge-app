@@ -1,3 +1,5 @@
+/* © 2026 Vanin Makar (maksfddf). All rights reserved. */
+/* Proprietary. Third-party components keep their own licenses. */
 // ============================================================
 // RedBridge — логинов здесь НЕТ осознанно.
 // Все логины живут только в облаке: Supabase Auth (email
