@@ -1,8 +1,8 @@
 /* © 2026 Vanin Makar (maksfddf). All rights reserved. */
 /* Proprietary. Third-party components keep their own licenses. */
-// RedBridge — Service Worker для Web Push (iPhone/Android/десктоп).
+// RedBridge - Service Worker для Web Push (iPhone/Android/десктоп).
 // Задача одна: показать системное уведомление, когда приложение закрыто.
-// Кэширования нет специально — приложение всегда должно открываться свежим.
+// Кэширования нет специально - приложение всегда должно открываться свежим.
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
@@ -20,13 +20,13 @@ self.addEventListener('push', (event) => {
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     // Уникальный tag на каждое уведомление: iOS не должен схлопывать
-    // второе сообщение в первое. Если tag не пришёл — тоже уникальный.
+    // второе сообщение в первое. Если tag не пришёл - тоже уникальный.
     tag: d.tag || ('redbridge-' + Date.now()),
     data: { url: d.url || './index.html' },
     silent: false
   };
   // iOS игнорирует (а иногда и отвергает) vibrate/renotify/requireInteraction.
-  // На iPhone оставляем только базовые поля — звук остаётся системным.
+  // На iPhone оставляем только базовые поля - звук остаётся системным.
   if (!isIOS) {
     opts.renotify = true;
     opts.requireInteraction = !!d.require;
