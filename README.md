@@ -1,10 +1,10 @@
-# RedBridge — сайт для учителей
+# RedBridge - сайт для учителей
 
 **Автор:** Vanin Makar (maksfddf)
 
 Публичная веб-версия школьной системы RedBridge: https://maksfddf.github.io/redbridge-app/
 
-Здесь лежит только то, что нужно браузеру учителя: страница приложения, шрифты, иконки, голосовые подсказки и service worker. Исходный код приложения в этом репозитории не хранится — он лежит в закрытом репозитории.
+Здесь лежит только то, что нужно браузеру учителя: страница приложения, шрифты, иконки, голосовые подсказки и service worker. Исходный код приложения в этом репозитории не хранится, он лежит в закрытом репозитории.
 
 ## Что здесь лежит
 
@@ -22,6 +22,10 @@
 
 Каждое обновление подписано ключом автора и проверяется приложением до установки.
 
+## Условия использования
+
+Материалы являются собственностью автора. Копирование, изменение, распространение и использование без письменного разрешения запрещены. Сторонние компоненты сохраняют свои лицензии и атрибуцию. Подробности в файлах `LICENSE` и `COPYRIGHT-NOTICE.md`.
+
 ---
 
 © 2026 Vanin Makar (maksfddf). Все права защищены.
@@ -35,5 +39,9 @@ Public web version of the RedBridge school system: https://maksfddf.github.io/re
 This repository contains only what a teacher's browser needs: the app page, fonts, icons, voice prompts and the service worker. The application source code is not stored here; it lives in a private repository.
 
 Desktop and mobile builds are updated from the public feed at https://github.com/maksfddf/redbridge-updates. Every update is signed with the author's key and verified by the app before installation.
+
+## Terms of use
+
+All original materials are proprietary. Copying, modification, distribution or use without prior written permission is prohibited. Third-party components keep their own licenses and attribution. See `LICENSE` and `COPYRIGHT-NOTICE.md`.
 
 © 2026 Vanin Makar (maksfddf). All rights reserved.
